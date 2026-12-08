@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 3 Polynomials Review Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+    }
+    .math-font {
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo, useEffect } = React;
+
+    // --- Custom Visual Diagrams & Graphs ---
+
+    function BoxDiagram() {
+      return (
+        <div className="bg-white border border-amber-200 rounded-xl p-4 my-3 shadow-sm">
+          <div className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2 flex items-center justify-between">
+            <span>Visual Diagram: Open-Top Box Setup (18 in × 12 in Cardboard)</span>
+            <span className="text-amber-600 font-normal">Cut x × x squares from all 4 corners</span>
+          </div>
+          <svg viewBox="0 0 540 230" className="w-full max-w-xl mx-auto h-auto">
+            {/* Left: Flat cardboard */}
+            <g transform="translate(25, 25)">
+              <rect x="0" y="0" width="210" height="140" fill="#fef3c7" stroke="#d97706" strokeWidth="2" rx="3" />
+              {/* Corner cutouts */}
+              <rect x="0" y="0" width="32" height="32" fill="#fee2e2" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="3,2" />
+              <rect x="178" y="0" width="32" height="32" fill="#fee2e2" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="3,2" />
+              <rect x="0" y="108" width="32" height="32" fill="#fee2e2" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="3,2" />
+              <rect x="178" y="108" width="32" height="32" fill="#fee2e2" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="3,2" />
+              {/* Fold lines */}
+              <rect x="32" y="32" width="146" height="76" fill="#fde68a" stroke="#92400e" strokeWidth="1.5" strokeDasharray="5,3" />
+              {/* Labels on corners */}
+              <text x="16" y="20" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#b91c1c">x</text>
+              <text x="194" y="20" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#b91c1c">x</text>
+              <text x="16" y="128" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#b91c1c">x</text>
+              <text x="194" y="128" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#b91c1c">x</text>
+              {/* Base dimensions */}
+              <text x="105" y="66" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#78350f">Base: (18 - 2x)</text>
+              <text x="105" y="83" textAnchor="middle" fontSize="11" fill="#92400e">by (12 - 2x)</text>
+              {/* Outer dimension arrows */}
+              <line x1="0" y1="154" x2="210" y2="154" stroke="#475569" strokeWidth="1.5" />
+              <text x="105" y="170" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1e293b">18 inches total</text>
+              <line x1="224" y1="0" x2="224" y2="140" stroke="#475569" strokeWidth="1.5" />
+              <text x="234" y="74" fontSize="12" fontWeight="bold" fill="#1e293b" transform="rotate(90 234,74)" textAnchor="middle">12 in</text>
+            </g>
+
+            {/* Arrow */}
+            <g transform="translate(278, 90)">
+              <line x1="0" y1="0" x2="36" y2="0" stroke="#6366f1" strokeWidth="2.5" />
+              <polygon points="36,-5 46,0 36,5" fill="#6366f1" />
+              <text x="21" y="-10" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#4f46e5">Fold</text>
+            </g>
+
+            {/* Right: 3D Folded Open Box */}
+            <g transform="translate(345, 45)">
+              {/* Back wall */}
+              <polygon points="30,0 160,0 160,36 30,36" fill="#fcd34d" stroke="#92400e" strokeWidth="1.5" />
+              {/* Left wall */}
+              <polygon points="0,24 30,0 30,36 0,60" fill="#fbbf24" stroke="#92400e" strokeWidth="1.5" />
+              {/* Bottom */}
+              <polygon points="0,60 30,36 160,36 130,60" fill="#fef3c7" stroke="#92400e" strokeWidth="1.5" />
+              {/* Front wall */}
+              <polygon points="0,60 130,60 130,96 0,96" fill="#f59e0b" fillOpacity="0.75" stroke="#92400e" strokeWidth="1.5" />
+              {/* Right wall */}
+              <polygon points="130,60 160,36 160,72 130,96" fill="#d97706" fillOpacity="0.8" stroke="#92400e" strokeWidth="1.5" />
+
+              {/* Dimension labels */}
+              <text x="65" y="114" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1e293b">L = 18 - 2x</text>
+              <text x="166" y="64" fontSize="11" fontWeight="bold" fill="#1e293b">W = 12 - 2x</text>
+              <text x="-12" y="82" textAnchor="end" fontSize="12" fontWeight="bold" fill="#b91c1c">H = x</text>
+            </g>
+          </svg>
+        </div>
+      );
+    }
+
+    function RiverFenceDiagram() {
+      return (
+        <div className="bg-white border border-amber-200 rounded-xl p-4 my-3 shadow-sm">
+          <div className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2 flex items-center justify-between">
+            <span>Visual Diagram: Rectangular Pasture Bordering River</span>
+            <span className="text-amber-600 font-normal">Total Fencing = 150 meters (3 sides)</span>
+          </div>
+          <svg viewBox="0 0 480 205" className="w-full max-w-lg mx-auto h-auto">
+            {/* River */}
+            <rect x="30" y="12" width="420" height="44" rx="6" fill="#bae6fd" />
+            <path d="M 45 28 Q 95 20, 145 28 T 245 28 T 345 28 T 435 28" fill="none" stroke="#0284c7" strokeWidth="2" />
+            <path d="M 55 42 Q 105 34, 155 42 T 255 42 T 355 42 T 425 42" fill="none" stroke="#0284c7" strokeWidth="1.5" />
+            <text x="240" y="38" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#0369a1" letterSpacing="2">RIVER (NO FENCE NEEDED)</text>
+
+            {/* Pasture Grass */}
+            <rect x="95" y="56" width="290" height="105" fill="#dcfce7" />
+
+            {/* Three Fence Sides */}
+            <line x1="95" y1="56" x2="95" y2="161" stroke="#b45309" strokeWidth="4" strokeDasharray="8,3" />
+            <line x1="385" y1="56" x2="385" y2="161" stroke="#b45309" strokeWidth="4" strokeDasharray="8,3" />
+            <line x1="95" y1="161" x2="385" y2="161" stroke="#b45309" strokeWidth="4" strokeDasharray="8,3" />
+
+            {/* Corner posts */}
+            <circle cx="95" cy="56" r="4" fill="#78350f" />
+            <circle cx="385" cy="56" r="4" fill="#78350f" />
+            <circle cx="95" cy="161" r="4" fill="#78350f" />
+            <circle cx="385" cy="161" r="4" fill="#78350f" />
+
+            {/* Labels */}
+            <text x="80" y="112" textAnchor="end" fontSize="14" fontWeight="bold" fill="#92400e">x</text>
+            <text x="400" y="112" textAnchor="start" fontSize="14" fontWeight="bold" fill="#92400e">x</text>
+            <text x="240" y="183" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#1e293b">Length = 150 - 2x</text>
+            <text x="240" y="112" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#166534">Area A(x) = x(150 - 2x)</text>
+          </svg>
+        </div>
+      );
+    }
+
+    function MatchingGraphsQuad() {
+      // Renders Graph A, B, C, D from Question #21
+      const graphs = [
+        {
+          id: 'A',
+          title: 'Graph A',
+          fn: (x) => -Math.pow(x + 2, 2) * (x - 1) * 0.65,
+        },
+        {
+          id: 'B',
+          title: 'Graph B',
+          fn: (x) => (x + 2) * Math.pow(x - 1, 2) * 0.65,
+        },
+        {
+          id: 'C',
+          title: 'Graph C',
+          fn: (x) => -(x + 2) * Math.pow(x - 1, 3) * 0.45,
+        },
+        {
+          id: 'D',
+          title: 'Graph D',
+          fn: (x) => Math.pow(x + 2, 2) * Math.pow(x - 1, 2) * 0.45,
+        }
+      ];
+
+      const renderMiniPlot = (g) => {
+        const w = 180, h = 150;
+        const xMin = -3.5, xMax = 2.5, yMin = -4, yMax = 5;
+        const toSvgX = (x) => ((x - xMin) / (xMax - xMin)) * w;
+        const toSvgY = (y) => h - ((y - yMin) / (yMax - yMin)) * h;
+
+        let path = '';
+        for (let x = xMin; x <= xMax; x += 0.05) {
+          const y = g.fn(x);
+          if (y >= yMin - 1 && y <= yMax + 1) {
+            const sx = toSvgX(x).toFixed(1);
+            const sy = toSvgY(y).toFixed(1);
+            path += (path === '' ? `M ${sx} ${sy}` : ` L ${sx} ${sy}`);
+          } else {
+            path += ' ';
+          }
+        }
+        // Clean broken segments
+        const segments = path.trim().split(/\s+(?=M)/);
+
+        return (
+          <div key={g.id} className="bg-white border border-slate-200 rounded-lg p-2 flex flex-col items-center shadow-sm">
+            <span className="font-bold text-sm text-slate-700 mb-1">{g.title}</span>
+            <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-36 bg-slate-50 rounded border border-slate-100">
+              {/* Grid lines */}
+              {[-3, -2, -1, 1, 2].map((tick) => (
+                <g key={tick}>
+                  <line x1={toSvgX(tick)} y1={0} x2={toSvgX(tick)} y2={h} stroke="#e2e8f0" strokeWidth="1" />
+                  <text x={toSvgX(tick)} y={toSvgY(0) + 12} fontSize="9" textAnchor="middle" fill="#64748b">{tick}</text>
+                </g>
+              ))}
+              {/* Axes */}
+              <line x1={0} y1={toSvgY(0)} x2={w} y2={toSvgY(0)} stroke="#475569" strokeWidth="1.2" />
+              <line x1={toSvgX(0)} y1={0} x2={toSvgX(0)} y2={h} stroke="#475569" strokeWidth="1.2" />
+              {/* Curve */}
+              <path d={path} fill="none" stroke="#2563eb" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+          </div>
+        );
+      };
+
+      return (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-3">
+          {graphs.map(renderMiniPlot)}
+        </div>
+      );
+    }
+
+    function Question40Graph() {
+      const w = 280, h = 240;
+      const xMin = -6, xMax = 4, yMin = -8, yMax = 6;
+      const toSvgX = (x) => ((x - xMin) / (xMax - xMin)) * w;
+      const toSvgY = (y) => h - ((y - yMin) / (yMax - yMin)) * h;
+
+      let d = '';
+      for (let x = -5.4; x <= 2.9; x += 0.05) {
+        const y = 0.25 * Math.pow(x + 3, 2) * (x - 2);
+        if (y >= yMin && y <= yMax) {
+          d += (d === '' ? `M ${toSvgX(x).toFixed(1)} ${toSvgY(y).toFixed(1)}` : ` L ${toSvgX(x).toFixed(1)} ${toSvgY(y).toFixed(1)}`);
+        }
+      }
+
+      return (
+        <div className="bg-white border border-slate-200 rounded-xl p-3 my-3 max-w-xs mx-auto shadow-sm">
+          <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto bg-slate-50 rounded">
+            {/* Vertical grid */}
+            {[-5, -4, -3, -2, -1, 1, 2, 3].map((t) => (
+              <g key={`vx-${t}`}>
+                <line x1={toSvgX(t)} y1={0} x2={toSvgX(t)} y2={h} stroke="#e2e8f0" strokeWidth="1" />
+                <text x={toSvgX(t)} y={toSvgY(0) + 11} fontSize="8" textAnchor="middle" fill="#64748b">{t}</text>
+              </g>
+            ))}
+            {/* Horizontal grid */}
+            {[-6, -4, -2, 2, 4].map((t) => (
+              <g key={`hy-${t}`}>
+                <line x1={0} y1={toSvgY(t)} x2={w} y2={toSvgY(t)} stroke="#e2e8f0" strokeWidth="1" />
+                <text x={toSvgX(0) - 5} y={toSvgY(t) + 3} fontSize="8" textAnchor="end" fill="#64748b">{t}</text>
+              </g>
+            ))}
+            {/* Axes */}
+            <line x1={0} y1={toSvgY(0)} x2={w} y2={toSvgY(0)} stroke="#334155" strokeWidth="1.4" />
+            <line x1={toSvgX(0)} y1={0} x2={toSvgX(0)} y2={h} stroke="#334155" strokeWidth="1.4" />
+
+            {/* Polynomial Curve */}
+            <path d={d} fill="none" stroke="#2563eb" strokeWidth="2.4" />
+
+            {/* Key points */}
+            <circle cx={toSvgX(-3)} cy={toSvgY(0)} r="3.5" fill="#1e40af" />
+            <circle cx={toSvgX(2)} cy={toSvgY(0)} r="3.5" fill="#1e40af" />
+            <circle cx={toSvgX(1)} cy={toSvgY(-4)} r="4.5" fill="#dc2626" />
+            <text x={toSvgX(1) + 7} y={toSvgY(-4) + 4} fontSize="10" fontWeight="bold" fill="#1e293b">(1, -4)</text>
+          </svg>
+        </div>
+      );
+    }
+
+    function PolynomialSketchGraph({ type }) {
+      // Renders the solution sketch for #22 or #23
+      const w = 260, h = 160;
+      const xMin = -3.5, xMax = 4.2, yMin = -20, yMax = 15;
+      const toSvgX = (x) => ((x - xMin) / (xMax - xMin)) * w;
+      const toSvgY = (y) => h - ((y - yMin) / (yMax - yMin)) * h;
+
+      let d = '';
+      if (type === 'q22') {
+        // f(x) = (3-x)(x+2)^2(x-1)^3 scaled vertically so features are clear
+        for (let x = -3.1; x <= 3.6; x += 0.04) {
+          const rawY = (3 - x) * Math.pow(x + 2, 2) * Math.pow(x - 1, 3);
+          const y = Math.max(yMin, Math.min(yMax, rawY * 0.45));
+          if (rawY * 0.45 >= yMin && rawY * 0.45 <= yMax) {
+            d += (d === '' ? `M ${toSvgX(x).toFixed(1)} ${toSvgY(y).toFixed(1)}` : ` L ${toSvgX(x).toFixed(1)} ${toSvgY(y).toFixed(1)}`);
+          }
+        }
+      } else {
+        // q23: f(x) = (x+2)^2(x-2)
+        for (let x = -3.3; x <= 3.3; x += 0.04) {
+          const rawY = Math.pow(x + 2, 2) * (x - 2);
+          if (rawY >= yMin && rawY <= yMax) {
+            d += (d === '' ? `M ${toSvgX(x).toFixed(1)} ${toSvgY(rawY).toFixed(1)}` : ` L ${toSvgX(x).toFixed(1)} ${toSvgY(rawY).toFixed(1)}`);
+          }
+        }
+      }
+
+      return (
+        <div className="bg-white border border-indigo-200 rounded-lg p-2.5 my-2 max-w-xs">
+          <div className="text-[11px] font-semibold text-indigo-700 mb-1">Reference Graph Sketch (y-scale compressed)</div>
+          <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-36 bg-slate-50 rounded">
+            <line x1={0} y1={toSvgY(0)} x2={w} y2={toSvgY(0)} stroke="#475569" strokeWidth="1.2" />
+            <line x1={toSvgX(0)} y1={0} x2={toSvgX(0)} y2={h} stroke="#475569" strokeWidth="1.2" />
+            <path d={d} fill="none" stroke="#4f46e5" strokeWidth="2.2" />
+            {type === 'q22' ? (
+              <>
+                <circle cx={toSvgX(-2)} cy={toSvgY(0)} r="3" fill="#dc2626" />
+                <text x={toSvgX(-2)} y={toSvgY(0) - 6} fontSize="9" textAnchor="middle" fill="#1e293b">-2 (bounce)</text>
+                <circle cx={toSvgX(1)} cy={toSvgY(0)} r="3" fill="#dc2626" />
+                <text x={toSvgX(1) - 4} y={toSvgY(0) - 6} fontSize="9" textAnchor="end" fill="#1e293b">1 (flatten)</text>
+                <circle cx={toSvgX(3)} cy={toSvgY(0)} r="3" fill="#dc2626" />
+                <text x={toSvgX(3) + 4} y={toSvgY(0) - 6} fontSize="9" textAnchor="start" fill="#1e293b">3</text>
+              </>
+            ) : (
+              <>
+                <circle cx={toSvgX(-2)} cy={toSvgY(0)} r="3" fill="#dc2626" />
+                <text x={toSvgX(-2)} y={toSvgY(0) - 6} fontSize="9" textAnchor="middle" fill="#1e293b">-2 (bounce)</text>
+                <circle cx={toSvgX(2)} cy={toSvgY(0)} r="3" fill="#dc2626" />
+                <text x={toSvgX(2) + 4} y={toSvgY(0) + 12} fontSize="9" textAnchor="start" fill="#1e293b">2 (cross)</text>
+              </>
+            )}
+          </svg>
+        </div>
+      );
+    }
+
+    function CalculatorGraphExplorer() {
+      const [tab, setTab] = useState('q1');
+      const [xVal, setXVal] = useState(4);
+
+      const configs = {
+        q1: {
+          title: 'Q1: Revenue R(x) = -5x² + 100x, Expenses E(x) = 20x + 240 & Profit P(x)',
+          xMin: 0, xMax: 16, step: 0.5,
+          yMin: -60, yMax: 560,
+          fn: (x) => -5 * x * x + 100 * x,
+          secondaryFns: [
+            {
+              label: 'Expenses E(x) = 20x + 240',
+              shortLabel: 'E(x)',
+              fn: (x) => 20 * x + 240,
+              color: '#f43f5e',
+              pointColor: '#fb7185',
+              dashed: false
+            },
+            {
+              label: 'Profit P(x) = -5x² + 80x - 240',
+              shortLabel: 'P(x)',
+              fn: (x) => -5 * x * x + 80 * x - 240,
+              color: '#10b981',
+              pointColor: '#34d399',
+              dashed: true
+            }
+          ],
+          primaryLabel: 'Revenue R(x)',
+          xLabel: 'x (thousands of hoodies)',
+          yLabel: 'Dollars ($ thousands)',
+          highlights: [
+            { x: 4, y: 320, label: 'Break-even (4, 320)' },
+            { x: 8, y: 80, label: 'Max Profit P(8)=80' },
+            { x: 12, y: 480, label: 'Break-even (12, 480)' },
+          ]
+        },
+        q2: {
+          title: 'Q2: Open-Top Box Volume V(x) = x(18 - 2x)(12 - 2x)',
+          xMin: 0, xMax: 6, step: 0.05,
+          yMin: 0, yMax: 250,
+          fn: (x) => x * (18 - 2 * x) * (12 - 2 * x),
+          secondaryFns: [],
+          primaryLabel: 'Volume V(x)',
+          xLabel: 'x (corner cutout in inches)',
+          yLabel: 'Volume (in³)',
+          highlights: [
+            { x: 2.35, y: 228.16, label: 'Max (2.35, 228.16)' }
+          ]
+        },
+        q3: {
+          title: 'Q3: River Pasture Area A(x) = x(150 - 2x)',
+          xMin: 0, xMax: 75, step: 0.5,
+          yMin: 0, yMax: 3000,
+          fn: (x) => x * (150 - 2 * x),
+          secondaryFns: [],
+          primaryLabel: 'Area A(x)',
+          xLabel: 'x (perpendicular side in m)',
+          yLabel: 'Area (m²)',
+          highlights: [
+            { x: 37.5, y: 2812.5, label: 'Max (37.5, 2812.5)' }
+          ]
+        }
+      };
+
+      const cfg = configs[tab];
+
+      const switchTab = (newTab) => {
+        setTab(newTab);
+        if (newTab === 'q1') setXVal(4);
+        if (newTab === 'q2') setXVal(2.35);
+        if (newTab === 'q3') setXVal(37.5);
+      };
+
+      const w = 420, h = 215;
+      const padL = 42, padR = 16, padT = 16, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const toX = (x) => padL + ((x - cfg.xMin) / (cfg.xMax - cfg.xMin)) * plotW;
+      const toY = (y) => padT + plotH - ((y - cfg.yMin) / (cfg.yMax - cfg.yMin)) * plotH;
+
+      const buildPath = (fn) => {
+        let p = '';
+        const steps = 120;
+        for (let i = 0; i <= steps; i++) {
+          const x = cfg.xMin + (i / steps) * (cfg.xMax - cfg.xMin);
+          const y = fn(x);
+          if (y >= cfg.yMin && y <= cfg.yMax) {
+            p += (p === '' ? `M ${toX(x).toFixed(1)} ${toY(y).toFixed(1)}` : ` L ${toX(x).toFixed(1)} ${toY(y).toFixed(1)}`);
+          } else {
+            p += ' ';
+          }
+        }
+        return p.trim();
+      };
+
+      const path = buildPath(cfg.fn);
+      const curY = cfg.fn(xVal);
+
+      return (
+        <div className="bg-slate-900 text-slate-100 rounded-2xl p-4 mb-6 shadow-lg border border-slate-700">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-2.5 py-1 rounded-full">
+                Interactive Graphing Explorer (Desmos Mode)
+              </span>
+              <span className="text-xs text-slate-400 hidden sm:inline">Trace intersections, extrema & zeros for Q1–Q3</span>
+            </div>
+            <div className="flex gap-1.5">
+              {['q1', 'q2', 'q3'].map((k) => (
+                <button
+                  key={k}
+                  onClick={() => switchTab(k)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
+                    tab === k ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {k.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <div className="md:col-span-2 bg-slate-950 rounded-xl p-2.5 border border-slate-800">
+              <div className="text-xs font-semibold text-indigo-300 px-1 pt-0.5 mb-1">{cfg.title}</div>
+              {cfg.secondaryFns && cfg.secondaryFns.length > 0 && (
+                <div className="flex flex-wrap items-center gap-3 px-1 pb-1.5 text-[11px]">
+                  <span className="flex items-center gap-1.5 text-sky-300 font-medium">
+                    <span className="inline-block w-3 h-0.5 bg-sky-400"></span>
+                    Revenue R(x)
+                  </span>
+                  <span className="flex items-center gap-1.5 text-rose-300 font-medium">
+                    <span className="inline-block w-3 h-0.5 bg-rose-500"></span>
+                    Expenses E(x) = 20x + 240
+                  </span>
+                  <span className="flex items-center gap-1.5 text-emerald-300 font-medium">
+                    <span className="inline-block w-3 h-0.5 border-t-2 border-dashed border-emerald-400"></span>
+                    Profit P(x)
+                  </span>
+                </div>
+              )}
+              <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-52">
+                {/* Zero horizontal line if in view */}
+                {cfg.yMin <= 0 && cfg.yMax >= 0 && (
+                  <line x1={padL} y1={toY(0)} x2={w - padR} y2={toY(0)} stroke="#475569" strokeWidth="1" />
+                )}
+                {/* Axes */}
+                <line x1={padL} y1={padT} x2={padL} y2={h - padB} stroke="#64748b" strokeWidth="1.2" />
+                <line x1={padL} y1={h - padB} x2={w - padR} y2={h - padB} stroke="#64748b" strokeWidth="1.2" />
+
+                {/* Axis labels */}
+                <text x={padL - 6} y={padT + 8} fontSize="9" fill="#94a3b8" textAnchor="end">{cfg.yMax}</text>
+                {cfg.yMin < 0 && (
+                  <text x={padL - 6} y={toY(0) + 3} fontSize="9" fill="#94a3b8" textAnchor="end">0</text>
+                )}
+                <text x={padL - 6} y={h - padB} fontSize="9" fill="#94a3b8" textAnchor="end">{cfg.yMin}</text>
+                <text x={w - padR} y={h - 8} fontSize="9" fill="#94a3b8" textAnchor="end">x = {cfg.xMax}</text>
+
+                {/* Primary Function curve */}
+                <path d={path} fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+
+                {/* Secondary Function curves (e.g., Expenses diagonal line & Profit curve) */}
+                {cfg.secondaryFns && cfg.secondaryFns.map((sf, i) => (
+                  <path
+                    key={i}
+                    d={buildPath(sf.fn)}
+                    fill="none"
+                    stroke={sf.color}
+                    strokeWidth="2.2"
+                    strokeDasharray={sf.dashed ? '5,4' : undefined}
+                  />
+                ))}
+
+                {/* Key highlight points */}
+                {cfg.highlights.map((pt, idx) => (
+                  <g key={idx}>
+                    <circle cx={toX(pt.x)} cy={toY(pt.y)} r="4" fill="#fbbf24" stroke="#0f172a" strokeWidth="1" />
+                  </g>
+                ))}
+
+                {/* Vertical trace line */}
+                <line x1={toX(xVal)} y1={padT} x2={toX(xVal)} y2={h - padB} stroke="#94a3b8" strokeWidth="1" strokeDasharray="3,3" />
+
+                {/* Secondary traced points */}
+                {cfg.secondaryFns && cfg.secondaryFns.map((sf, i) => {
+                  const sy = sf.fn(xVal);
+                  if (sy < cfg.yMin || sy > cfg.yMax) return null;
+                  return (
+                    <circle
+                      key={i}
+                      cx={toX(xVal)}
+                      cy={toY(sy)}
+                      r="4.5"
+                      fill={sf.pointColor}
+                      stroke="#fff"
+                      strokeWidth="1.3"
+                    />
+                  );
+                })}
+
+                {/* Current traced primary point */}
+                {curY >= cfg.yMin && curY <= cfg.yMax && (
+                  <circle cx={toX(xVal)} cy={toY(curY)} r="5" fill="#0ea5e9" stroke="#fff" strokeWidth="1.5" />
+                )}
+              </svg>
+            </div>
+
+            <div className="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700 space-y-2.5">
+              <div>
+                <div className="flex justify-between text-xs text-slate-300 mb-1">
+                  <span>Trace Value: <strong>x = {xVal}</strong></span>
+                </div>
+                <input
+                  type="range"
+                  min={cfg.xMin}
+                  max={cfg.xMax}
+                  step={cfg.step}
+                  value={xVal}
+                  onChange={(e) => setXVal(parseFloat(e.target.value))}
+                  className="w-full accent-emerald-400 cursor-pointer"
+                />
+              </div>
+
+              {cfg.secondaryFns && cfg.secondaryFns.length > 0 ? (
+                <div className="bg-slate-900 rounded-lg p-2.5 border border-slate-700/80 space-y-1.5">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-sky-300 font-medium">Revenue R({xVal}):</span>
+                    <span className="font-bold text-sky-400 font-mono">{curY.toFixed(1)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-rose-300 font-medium">Expenses E({xVal}):</span>
+                    <span className="font-bold text-rose-400 font-mono">{cfg.secondaryFns[0].fn(xVal).toFixed(1)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-xs pt-1 border-t border-slate-800">
+                    <span className="text-emerald-300 font-medium">Profit P({xVal}):</span>
+                    <span className="font-bold text-emerald-400 font-mono">{cfg.secondaryFns[1].fn(xVal).toFixed(1)}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-slate-900 rounded-lg p-2.5 border border-slate-700/80">
+                  <div className="text-[11px] text-slate-400">{cfg.yLabel}</div>
+                  <div className="text-lg font-bold text-emerald-400 font-mono">
+                    {curY.toFixed(2)}
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <div className="text-[11px] font-semibold text-amber-300">Snap to Key Points:</div>
+                <div className="flex flex-wrap gap-1">
+                  {cfg.highlights.map((pt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setXVal(pt.x)}
+                      className="text-[11px] bg-slate-700 hover:bg-slate-600 text-amber-200 px-2 py-1 rounded transition"
+                    >
+                      {pt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- All 44 Problems Data ---
+    const PROBLEMS = [
+      {
+        id: 1,
+        section: 'Calculator',
+        topic: 'Applications & Modeling',
+        title: 'Custom Hoodies Revenue, Cost & Profit',
+        prompt: 'A company that sells custom hoodies models its revenue with R(x) = -5x² + 100x and its expenses with E(x) = 20x + 240, where x is the number of hoodies sold in thousands and R(x) and E(x) are in thousands of dollars.',
+        hint: 'Break-even points occur where R(x) = E(x) (or where Profit P(x) = R(x) - E(x) = 0). Remember x and dollars are measured in thousands!',
+        parts: [
+          {
+            label: 'a. Determine the break-even points (as ordered pairs).',
+            placeholder: 'e.g., (4, 320) and (12, 480)',
+            acceptable: ['(4,320)and(12,480)', '(4,320),(12,480)', '(12,480)and(4,320)', '4,320and12,480'],
+            displayAnswer: '(4, 320) and (12, 480)'
+          },
+          {
+            label: 'b. Describe what the right-most break-even point means in context.',
+            placeholder: 'Explain in terms of hoodies sold, revenue/expenses, and profit...',
+            isFreeResponse: true,
+            displayAnswer: 'When 12,000 hoodies are sold, revenue and expenses both equal $480,000, so profit is $0. Selling more than 12,000 hoodies means expenses exceed revenue and the company loses money.'
+          },
+          {
+            label: 'c. Create a profit function P(x).',
+            placeholder: 'e.g., -5x^2 + 80x - 240',
+            acceptable: ['-5x^2+80x-240', 'p(x)=-5x^2+80x-240'],
+            displayAnswer: 'P(x) = -5x² + 80x - 240'
+          },
+          {
+            label: 'd. Determine the maximum profit and the number of hoodies that must be sold to earn it (include units).',
+            placeholder: 'e.g., $80,000 at 8,000 hoodies',
+            acceptable: ['$80,000at8,000hoodies', '$80,000when8,000hoodiesaresold', '80,000dollarsand8,000hoodies', '$80,000,8,000hoodies'],
+            displayAnswer: 'Maximum profit is $80,000 when 8,000 hoodies are sold (vertex at (8, 80)).'
+          }
+        ],
+        explanation: [
+          'a. Set R(x) = E(x): -5x² + 100x = 20x + 240 → -5x² + 80x - 240 = 0 → -5(x - 4)(x - 12) = 0, giving x = 4 and x = 12. Plugging into E(x): E(4) = 320 and E(12) = 480 → (4, 320) and (12, 480).',
+          'b. At x = 12, 12,000 hoodies generate $480,000 in both revenue and expenses ($0 profit). Beyond 12,000 hoodies, expenses surpass revenue, resulting in a loss.',
+          'c. P(x) = R(x) - E(x) = (-5x² + 100x) - (20x + 240) = -5x² + 80x - 240.',
+          'd. The vertex of P(x) is at x = -b/(2a) = -80 / (2·-5) = 8 (8,000 hoodies). P(8) = -5(64) + 80(8) - 240 = 80 ($80,000).'
+        ]
+      },
+      {
+        id: 2,
+        section: 'Calculator',
+        topic: 'Applications & Modeling',
+        title: 'Open-Top Cardboard Box Volume',
+        prompt: 'Squares with sides of length x are cut from the corners of a rectangular piece of cardboard with dimensions of 18 inches by 12 inches. The cardboard is then folded to make an open-top box.',
+        diagram: 'box',
+        hint: 'Cutting a square of side x from BOTH ends of each side reduces the 18 in length to (18 - 2x) and the 12 in width to (12 - 2x). The height of the folded box is x. All dimensions must be positive!',
+        parts: [
+          {
+            label: 'a. Create a polynomial function V(x) that models the volume of the box.',
+            placeholder: 'e.g., x(18 - 2x)(12 - 2x) or 4x^3 - 60x^2 + 216x',
+            acceptable: ['x(18-2x)(12-2x)', '4x^3-60x^2+216x', 'v(x)=x(18-2x)(12-2x)', 'v(x)=4x^3-60x^2+216x', 'x(12-2x)(18-2x)'],
+            displayAnswer: 'V(x) = x(18 - 2x)(12 - 2x) = 4x³ - 60x² + 216x'
+          },
+          {
+            label: 'b. What is the real-world domain of this function?',
+            placeholder: 'e.g., 0 < x < 6',
+            acceptable: ['0<x<6', '(0,6)'],
+            displayAnswer: '0 < x < 6'
+          },
+          {
+            label: 'c. Maximum volume of the box (round to nearest hundredth, include units).',
+            placeholder: 'e.g., 228.16 in^3',
+            acceptable: ['228.16in^3', '228.16cubicinches', '228.16in3', '228.16'],
+            displayAnswer: '≈ 228.16 in³'
+          },
+          {
+            label: 'd. Length cut from each corner to produce maximum volume (round to nearest hundredth, include units).',
+            placeholder: 'e.g., 2.35 inches',
+            acceptable: ['2.35inches', '2.35in', '2.35'],
+            displayAnswer: '≈ 2.35 inches'
+          }
+        ],
+        explanation: [
+          'a. Volume = Height × Length × Width = x(18 - 2x)(12 - 2x). Expanding gives V(x) = 4x³ - 60x² + 216x.',
+          'b. Every dimension must be > 0: x > 0, 18 - 2x > 0 (x < 9), and 12 - 2x > 0 (x < 6). Combining these gives 0 < x < 6.',
+          'c & d. Using a graphing calculator (or the Graph Explorer above) to find the local maximum on (0, 6) gives the peak at (2.35, 228.16). Thus, a cutout of x ≈ 2.35 inches produces a maximum volume of ≈ 228.16 in³.'
+        ]
+      },
+      {
+        id: 3,
+        section: 'Calculator',
+        topic: 'Applications & Modeling',
+        title: 'River Pasture Fencing Optimization',
+        prompt: 'A farmer has 150 meters of fencing to enclose a rectangular field that borders a river. No fencing is needed along the river. Let x be the length of each side perpendicular to the river.',
+        diagram: 'river',
+        hint: 'Two sides have length x (perpendicular to the river). Subtracting those two sides from 150 meters leaves (150 - 2x) for the side parallel to the river.',
+        parts: [
+          {
+            label: 'a. Create a function A(x) that models the area of the field.',
+            placeholder: 'e.g., x(150 - 2x) or -2x^2 + 150x',
+            acceptable: ['x(150-2x)', '-2x^2+150x', 'a(x)=x(150-2x)', 'a(x)=-2x^2+150x', '150x-2x^2'],
+            displayAnswer: 'A(x) = x(150 - 2x) = -2x² + 150x'
+          },
+          {
+            label: 'b. What is the real-world domain of this function?',
+            placeholder: 'e.g., 0 < x < 75',
+            acceptable: ['0<x<75', '(0,75)'],
+            displayAnswer: '0 < x < 75'
+          },
+          {
+            label: 'c. Determine the maximum area of the field (include units).',
+            placeholder: 'e.g., 2812.5 m^2',
+            acceptable: ['2812.5m^2', '2,812.5m^2', '2812.5m2', '2812.5squaremeters', '2812.5'],
+            displayAnswer: '2,812.5 m²'
+          },
+          {
+            label: 'd. What dimensions produce the maximum area?',
+            placeholder: 'e.g., 37.5 m by 75 m',
+            acceptable: ['37.5mby75m', '37.5mperpendiculartotheriverby75mparalleltotheriver', '37.5by75', '37.5mx75m'],
+            displayAnswer: '37.5 m perpendicular to the river by 75 m parallel to the river'
+          }
+        ],
+        explanation: [
+          'a. With two sides of length x, the remaining fencing parallel to the river is 150 - 2x. Area A(x) = x(150 - 2x) = -2x² + 150x.',
+          'b. Since x > 0 and 150 - 2x > 0 (meaning 2x < 150 → x < 75), the domain is 0 < x < 75.',
+          'c. The vertex of the downward parabola occurs at x = -150 / (2·-2) = 37.5 m. A(37.5) = 37.5(150 - 75) = 37.5(75) = 2,812.5 m².',
+          'd. Perpendicular sides: x = 37.5 m; parallel side: 150 - 2(37.5) = 75 m.'
+        ]
+      },
+      {
+        id: 4,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'Difference of Cubes',
+        prompt: 'Factor COMPLETELY: 27x³ - 64',
+        hint: 'Use the Difference of Cubes formula: a³ - b³ = (a - b)(a² + ab + b²) with a = 3x and b = 4.',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (3x - 4)(9x^2 + 12x + 16)',
+            acceptable: ['(3x-4)(9x^2+12x+16)', '(9x^2+12x+16)(3x-4)'],
+            displayAnswer: '(3x - 4)(9x² + 12x + 16)'
+          }
+        ],
+        explanation: [
+          'Recognize 27x³ = (3x)³ and 64 = 4³.',
+          'Apply a³ - b³ = (a - b)(a² + ab + b²):',
+          '(3x - 4)((3x)² + (3x)(4) + 4²) = (3x - 4)(9x² + 12x + 16).',
+          'Note: The quadratic trinomial from sum/difference of cubes never factors further over the real numbers.'
+        ]
+      },
+      {
+        id: 5,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'GCF & Sum of Cubes',
+        prompt: 'Factor COMPLETELY: 2x³ + 250',
+        hint: 'Always look for a GCF first! Factor out 2, then use a³ + b³ = (a + b)(a² - ab + b²).',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., 2(x + 5)(x^2 - 5x + 25)',
+            acceptable: ['2(x+5)(x^2-5x+25)', '2(x^2-5x+25)(x+5)'],
+            displayAnswer: '2(x + 5)(x² - 5x + 25)'
+          }
+        ],
+        explanation: [
+          'Step 1: Factor out the GCF of 2: 2(x³ + 125).',
+          'Step 2: Apply Sum of Cubes to x³ + 5³: (x + 5)(x² - 5x + 25).',
+          'Complete factorization: 2(x + 5)(x² - 5x + 25).'
+        ]
+      },
+      {
+        id: 6,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'GCF with Variables & Difference of Cubes',
+        prompt: 'Factor COMPLETELY: 3x⁵ - 24x²',
+        hint: 'Factor out the GCF 3x² first, leaving a difference of cubes (x³ - 8).',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., 3x^2(x - 2)(x^2 + 2x + 4)',
+            acceptable: ['3x^2(x-2)(x^2+2x+4)', '3x^2(x^2+2x+4)(x-2)'],
+            displayAnswer: '3x²(x - 2)(x² + 2x + 4)'
+          }
+        ],
+        explanation: [
+          'Step 1: Factor out the GCF 3x²: 3x²(x³ - 8).',
+          'Step 2: Factor x³ - 2³ using difference of cubes: (x - 2)(x² + 2x + 4).',
+          'Final answer: 3x²(x - 2)(x² + 2x + 4).'
+        ]
+      },
+      {
+        id: 7,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'Quadratic Form & Difference of Squares',
+        prompt: 'Factor COMPLETELY: x⁴ - 13x² + 36',
+        hint: 'Treat this as a quadratic in x²: find two numbers that multiply to 36 and add to -13 (-4 and -9), then factor both resulting differences of squares!',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (x - 2)(x + 2)(x - 3)(x + 3)',
+            acceptable: [
+              '(x-2)(x+2)(x-3)(x+3)',
+              '(x+2)(x-2)(x+3)(x-3)',
+              '(x-3)(x+3)(x-2)(x+2)',
+              '(x+3)(x-3)(x+2)(x-2)'
+            ],
+            displayAnswer: '(x - 2)(x + 2)(x - 3)(x + 3)'
+          }
+        ],
+        explanation: [
+          'Step 1: Factor as a quadratic in x²: (x² - 4)(x² - 9).',
+          'Step 2: Both factors are differences of squares: x² - 4 = (x - 2)(x + 2) and x² - 9 = (x - 3)(x + 3).',
+          'Complete factorization: (x - 2)(x + 2)(x - 3)(x + 3).'
+        ]
+      },
+      {
+        id: 8,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'Repeated Difference of Squares',
+        prompt: 'Factor COMPLETELY: 81x⁴ - 16',
+        hint: '81x⁴ = (9x²)² and 16 = 4². After the first difference of squares, check if one of the binomials factors again!',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (3x - 2)(3x + 2)(9x^2 + 4)',
+            acceptable: [
+              '(3x-2)(3x+2)(9x^2+4)',
+              '(3x+2)(3x-2)(9x^2+4)',
+              '(9x^2+4)(3x-2)(3x+2)',
+              '(9x^2+4)(3x+2)(3x-2)'
+            ],
+            displayAnswer: '(3x - 2)(3x + 2)(9x² + 4)'
+          }
+        ],
+        explanation: [
+          'Step 1: Apply difference of squares: (9x² - 4)(9x² + 4).',
+          'Step 2: 9x² - 4 is another difference of squares: (3x - 2)(3x + 2). (9x² + 4 is a sum of squares and prime over ℝ.)',
+          'Final answer: (3x - 2)(3x + 2)(9x² + 4).'
+        ]
+      },
+      {
+        id: 9,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'Difference of Sixth Powers',
+        prompt: 'Factor COMPLETELY: x⁶ - 64',
+        hint: 'Always do Difference of Squares FIRST when an exponent is a multiple of 6: x⁶ - 64 = (x³)² - 8² = (x³ - 8)(x³ + 8), then factor both cubes!',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (x - 2)(x^2 + 2x + 4)(x + 2)(x^2 - 2x + 4)',
+            acceptable: [
+              '(x-2)(x^2+2x+4)(x+2)(x^2-2x+4)',
+              '(x-2)(x+2)(x^2+2x+4)(x^2-2x+4)',
+              '(x+2)(x-2)(x^2-2x+4)(x^2+2x+4)',
+              '(x+2)(x^2-2x+4)(x-2)(x^2+2x+4)'
+            ],
+            displayAnswer: '(x - 2)(x² + 2x + 4)(x + 2)(x² - 2x + 4)'
+          }
+        ],
+        explanation: [
+          'Step 1: Factor as a difference of squares: (x³ - 8)(x³ + 8).',
+          'Step 2: Factor x³ - 8 = (x - 2)(x² + 2x + 4).',
+          'Step 3: Factor x³ + 8 = (x + 2)(x² - 2x + 4).',
+          'Combined: (x - 2)(x² + 2x + 4)(x + 2)(x² - 2x + 4).'
+        ]
+      },
+      {
+        id: 10,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'Factoring by Grouping',
+        prompt: 'Factor COMPLETELY: 2x³ - 5x² - 18x + 45',
+        hint: 'Group the first two terms and the last two terms: x²(2x - 5) - 9(2x - 5). Then finish factoring (x² - 9)!',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (2x - 5)(x - 3)(x + 3)',
+            acceptable: [
+              '(2x-5)(x-3)(x+3)',
+              '(2x-5)(x+3)(x-3)',
+              '(x-3)(x+3)(2x-5)',
+              '(x+3)(x-3)(2x-5)'
+            ],
+            displayAnswer: '(2x - 5)(x - 3)(x + 3)'
+          }
+        ],
+        explanation: [
+          'Step 1: Group in pairs: x²(2x - 5) - 9(2x - 5).',
+          'Step 2: Factor out the common binomial (2x - 5): (2x - 5)(x² - 9).',
+          'Step 3: Factor the difference of squares x² - 9: (2x - 5)(x - 3)(x + 3).'
+        ]
+      },
+      {
+        id: 11,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'Trinomial Square + Difference of Squares',
+        prompt: 'Factor COMPLETELY: x² + 8x + 16 - 25y²',
+        hint: 'Group the first three terms! x² + 8x + 16 is a perfect square trinomial (x + 4)², creating (x + 4)² - (5y)².',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (x + 4 - 5y)(x + 4 + 5y)',
+            acceptable: [
+              '(x+4-5y)(x+4+5y)',
+              '(x+4+5y)(x+4-5y)',
+              '(x-5y+4)(x+5y+4)',
+              '(x+5y+4)(x-5y+4)'
+            ],
+            displayAnswer: '(x + 4 - 5y)(x + 4 + 5y)'
+          }
+        ],
+        explanation: [
+          'Step 1: Recognize x² + 8x + 16 = (x + 4)².',
+          'Step 2: Rewrite as a difference of squares: (x + 4)² - (5y)².',
+          'Step 3: Apply A² - B² = (A - B)(A + B): (x + 4 - 5y)(x + 4 + 5y).'
+        ]
+      },
+      {
+        id: 12,
+        section: 'Non-Calculator',
+        topic: 'Factoring Polynomials',
+        title: 'Binomial GCF Structure',
+        prompt: 'Factor COMPLETELY: a²(a + b)³ - 9(a + b)³',
+        hint: 'Treat (a + b)³ as a common factor and pull it out front first!',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (a + b)^3(a - 3)(a + 3)',
+            acceptable: [
+              '(a+b)^3(a-3)(a+3)',
+              '(a+b)^3(a+3)(a-3)',
+              '(a-3)(a+3)(a+b)^3',
+              '(a+3)(a-3)(a+b)^3'
+            ],
+            displayAnswer: '(a + b)³(a - 3)(a + 3)'
+          }
+        ],
+        explanation: [
+          'Step 1: Factor out the common expression (a + b)³: (a + b)³(a² - 9).',
+          'Step 2: Factor the difference of squares a² - 9 = (a - 3)(a + 3).',
+          'Final answer: (a + b)³(a - 3)(a + 3).'
+        ]
+      },
+      {
+        id: 13,
+        section: 'Non-Calculator',
+        topic: 'Solving Polynomial Equations',
+        title: 'Solving Quartic with Complex Roots',
+        prompt: 'Solve by factoring. Find ALL solutions, real and complex: x⁴ - 5x² - 36 = 0',
+        hint: 'Factor into (x² - 9)(x² + 4) = 0. Remember that x² + 4 = 0 gives imaginary solutions ±2i!',
+        parts: [
+          {
+            label: 'All solutions (x = ...):',
+            placeholder: 'e.g., ±3, ±2i',
+            acceptable: ['±3,±2i', '3,-3,2i,-2i', '±2i,±3', '2i,-2i,3,-3', 'x=±3,±2i'],
+            displayAnswer: 'x = ±3, ±2i'
+          }
+        ],
+        explanation: [
+          'Step 1: Factor the quadratic form: (x² - 9)(x² + 4) = 0.',
+          'Step 2: Set x² - 9 = 0 → x² = 9 → x = ±3.',
+          'Step 3: Set x² + 4 = 0 → x² = -4 → x = ±√(-4) = ±2i.',
+          'Total of 4 complex solutions: x = 3, -3, 2i, -2i.'
+        ]
+      },
+      {
+        id: 14,
+        section: 'Non-Calculator',
+        topic: 'Solving Polynomial Equations',
+        title: 'Solving Sum of Cubes Equation',
+        prompt: 'Solve by factoring. Find ALL solutions, real and complex: 8x³ + 27 = 0',
+        hint: 'Factor 8x³ + 27 = (2x + 3)(4x² - 6x + 9) = 0. Use the quadratic formula on 4x² - 6x + 9 = 0.',
+        parts: [
+          {
+            label: 'All solutions:',
+            placeholder: 'e.g., -3/2, (3 ± 3i√3)/4',
+            acceptable: [
+              '-3/2,(3±3i√3)/4',
+              '-3/2,(3±3isqrt(3))/4',
+              '-1.5,(3±3i√3)/4',
+              '-3/2,3/4±3i√3/4',
+              'x=-3/2,(3±3i√3)/4'
+            ],
+            displayAnswer: 'x = -3/2, (3 ± 3i√3)/4'
+          }
+        ],
+        explanation: [
+          'Step 1: Factor sum of cubes: (2x + 3)(4x² - 6x + 9) = 0.',
+          'Step 2: From 2x + 3 = 0 → x = -3/2.',
+          'Step 3: Apply the Quadratic Formula to 4x² - 6x + 9 = 0:',
+          'x = [6 ± √(36 - 4(4)(9))] / 8 = [6 ± √(-108)] / 8 = [6 ± 6i√3] / 8 = (3 ± 3i√3)/4.'
+        ]
+      },
+      {
+        id: 15,
+        section: 'Non-Calculator',
+        topic: 'Solving Polynomial Equations',
+        title: 'Solving Cubic by Grouping',
+        prompt: 'Solve by factoring. Find ALL solutions, real and complex: x³ - 4x² - 9x + 36 = 0',
+        hint: 'Factor by grouping: x²(x - 4) - 9(x - 4) = 0.',
+        parts: [
+          {
+            label: 'All solutions:',
+            placeholder: 'e.g., 4, ±3',
+            acceptable: ['4,±3', '4,3,-3', '3,-3,4', '±3,4', '-3,3,4', 'x=4,±3'],
+            displayAnswer: 'x = 4, ±3'
+          }
+        ],
+        explanation: [
+          'Step 1: Group terms: x²(x - 4) - 9(x - 4) = 0.',
+          'Step 2: Factor completely: (x - 4)(x² - 9) = (x - 4)(x - 3)(x + 3) = 0.',
+          'Step 3: Set each factor to 0: x = 4, x = 3, x = -3.'
+        ]
+      },
+      {
+        id: 16,
+        section: 'Non-Calculator',
+        topic: 'Solving Polynomial Equations',
+        title: 'u-Substitution Quartic Equation',
+        prompt: 'Solve by factoring. Find ALL solutions, real and complex: (x² - 3)² - 4(x² - 3) - 12 = 0',
+        hint: 'Let u = x² - 3. Solve u² - 4u - 12 = 0 for u first, then substitute back x² - 3 = u.',
+        parts: [
+          {
+            label: 'All solutions:',
+            placeholder: 'e.g., ±3, ±1',
+            acceptable: ['±3,±1', '3,-3,1,-1', '±1,±3', '1,-1,3,-3', '-3,-1,1,3', 'x=±3,±1'],
+            displayAnswer: 'x = ±3, ±1'
+          }
+        ],
+        explanation: [
+          'Step 1: Substitute u = x² - 3 → u² - 4u - 12 = 0.',
+          'Step 2: Factor: (u - 6)(u + 2) = 0 → u = 6 or u = -2.',
+          'Step 3: Back-substitute: x² - 3 = 6 → x² = 9 → x = ±3; and x² - 3 = -2 → x² = 1 → x = ±1.'
+        ]
+      },
+      {
+        id: 17,
+        section: 'Non-Calculator',
+        topic: 'Solving Polynomial Equations',
+        title: 'Zeros & Multiplicity',
+        prompt: 'Consider 2x⁵ + 6x⁴ - 8x³ = 0. Solve, state the multiplicity of each solution, and tell how many solutions there are counting multiplicity.',
+        hint: 'Factor out the GCF 2x³ first: 2x³(x² + 3x - 4) = 0. The exponent on each factor gives its multiplicity.',
+        parts: [
+          {
+            label: 'a. List the distinct solutions:',
+            placeholder: 'e.g., 0, -4, 1',
+            acceptable: ['0,-4,1', '-4,0,1', '0,1,-4', '1,0,-4', '-4,1,0'],
+            displayAnswer: 'x = 0, -4, 1'
+          },
+          {
+            label: 'b. State the multiplicity of each solution:',
+            placeholder: 'e.g., 0 has mult 3; -4 and 1 have mult 1',
+            acceptable: [
+              '0hasmultiplicity3;-4and1eachhavemultiplicity1',
+              '0:3,-4:1,1:1',
+              'x=0(mult3),x=-4(mult1),x=1(mult1)',
+              '0(3),-4(1),1(1)'
+            ],
+            displayAnswer: '0 has multiplicity 3; -4 and 1 each have multiplicity 1.'
+          },
+          {
+            label: 'c. Total number of solutions counting multiplicity:',
+            placeholder: 'e.g., 5',
+            acceptable: ['5', '5solutions'],
+            displayAnswer: '5 (3 + 1 + 1 = 5, matching degree 5)'
+          }
+        ],
+        explanation: [
+          'Factor completely: 2x³(x² + 3x - 4) = 2x³(x + 4)(x - 1) = 0.',
+          'a. Setting each factor to 0 yields x = 0, x = -4, and x = 1.',
+          'b. Because x³ has exponent 3, x = 0 has multiplicity 3. Factors (x + 4) and (x - 1) each have exponent 1, so -4 and 1 have multiplicity 1.',
+          'c. Summing multiplicities: 3 + 1 + 1 = 5 total solutions.'
+        ]
+      },
+      {
+        id: 18,
+        section: 'Non-Calculator',
+        topic: 'Solving Polynomial Equations',
+        title: 'Fundamental Theorem of Algebra',
+        prompt: 'Without solving, decide how many solutions each equation has. Explain.',
+        hint: 'By the Fundamental Theorem of Algebra, a degree-n polynomial equation has exactly n complex solutions counting multiplicity. Complex non-real solutions always come in conjugate pairs!',
+        parts: [
+          {
+            label: 'a. 4x⁶ - 3x⁵ + x - 7 = 0 (How many solutions & why?)',
+            placeholder: 'e.g., 6 solutions because the degree is 6',
+            acceptable: ['6', '6solutions', '6solutionsbecausethedegreeis6', '6solutions(degree6)'],
+            displayAnswer: '6 solutions. The degree is 6, and by the Fundamental Theorem of Algebra a degree-n polynomial equation has exactly n complex solutions counting multiplicity.'
+          },
+          {
+            label: 'b. x³ + 1 = 0 (Total solutions, how many real, how many non-real?)',
+            placeholder: 'e.g., 3 solutions: 1 real, 2 non-real',
+            acceptable: [
+              '3solutions:1real,2non-real',
+              '3total,1real,2non-real',
+              '3;1real,2non-real',
+              '1real,2non-real'
+            ],
+            displayAnswer: '3 solutions total: 1 real solution (x = -1) and 2 non-real complex solutions.'
+          }
+        ],
+        explanation: [
+          'a. The highest exponent is 6 (degree 6), so there are 6 complex solutions counting multiplicity.',
+          'b. Degree 3 means 3 total solutions. Factoring x³ + 1 = (x + 1)(x² - x + 1) = 0 gives 1 real zero (x = -1) and 2 non-real complex zeros from the quadratic factor (discriminant 1 - 4 = -3 < 0).'
+        ]
+      },
+      {
+        id: 19,
+        section: 'Non-Calculator',
+        topic: 'End Behavior & Graphing',
+        title: 'Odd Degree End Behavior',
+        prompt: 'Consider f(x) = -3x⁵ + 2x² - 7.',
+        hint: 'Look only at the leading term -3x⁵: odd degree means opposite ends; negative leading coefficient means it falls to the right (→ -∞) and rises to the left (→ +∞).',
+        parts: [
+          {
+            label: 'a1. As x → ∞, f(x) → ?',
+            placeholder: 'e.g., -∞',
+            acceptable: ['-∞', '-infinity', 'negativeinfinity'],
+            displayAnswer: '-∞'
+          },
+          {
+            label: 'a2. As x → -∞, f(x) → ?',
+            placeholder: 'e.g., ∞',
+            acceptable: ['∞', '+∞', 'infinity', 'positiveinfinity'],
+            displayAnswer: '∞'
+          },
+          {
+            label: 'b. Create a 7th-degree function with the same end behavior.',
+            placeholder: 'e.g., f(x) = -x^7',
+            acceptable: ['-x^7', 'f(x)=-x^7', '-2x^7', 'f(x)=-2x^7', '-3x^7'],
+            displayAnswer: 'Any 7th-degree polynomial with a negative leading coefficient, such as f(x) = -x⁷.'
+          }
+        ],
+        explanation: [
+          'a. The leading term is -3x⁵. As x → ∞, x⁵ → ∞, so -3x⁵ → -∞. As x → -∞, x⁵ → -∞, so -3x⁵ → +∞.',
+          'b. To match this end behavior with degree 7 (odd), choose any negative leading coefficient, e.g., f(x) = -x⁷.'
+        ]
+      },
+      {
+        id: 20,
+        section: 'Non-Calculator',
+        topic: 'End Behavior & Graphing',
+        title: 'Identifying Degree & Leading Coefficient',
+        prompt: 'If P(x) → -∞ as x → ∞ and P(x) → -∞ as x → -∞, which is true?',
+        hint: 'Both ends go in the SAME direction (downward), which tells you whether the degree is even or odd and the sign of the leading coefficient.',
+        choices: [
+          'A. Odd degree, negative leading coefficient',
+          'B. Odd degree, positive leading coefficient',
+          'C. Even degree, negative leading coefficient',
+          'D. Even degree, positive leading coefficient'
+        ],
+        parts: [
+          {
+            label: 'Select Choice (A, B, C, or D):',
+            placeholder: 'A, B, C, or D',
+            acceptable: ['c', 'c.evendegree,negativeleadingcoefficient'],
+            displayAnswer: 'C. Even degree, negative leading coefficient'
+          }
+        ],
+        explanation: [
+          'Because both ends approach the same infinity (-∞), the polynomial must have an EVEN degree.',
+          'Because both ends fall downward toward -∞, the leading coefficient must be NEGATIVE. Correct choice: C.'
+        ]
+      },
+      {
+        id: 21,
+        section: 'Non-Calculator',
+        topic: 'End Behavior & Graphing',
+        title: 'Matching Factored Polynomials to Graphs',
+        prompt: 'Match each function to its graph (A, B, C, or D) using zeros, multiplicities, and end behavior.',
+        customMedia: 'matching21',
+        hint: 'Even multiplicity = touches/bounces off the x-axis; odd multiplicity ≥ 3 = flattens and crosses; multiplicity 1 = crosses straight through.',
+        parts: [
+          {
+            label: 'a. f(x) = -(x + 2)(x - 1)³',
+            placeholder: 'A, B, C, or D',
+            acceptable: ['c', 'graphc'],
+            displayAnswer: 'C (Crosses at -2, flattens/crosses at 1, degree 4 with negative leading coeff)'
+          },
+          {
+            label: 'b. f(x) = (x + 2)²(x - 1)²',
+            placeholder: 'A, B, C, or D',
+            acceptable: ['d', 'graphd'],
+            displayAnswer: 'D (Bounces at both -2 and 1, degree 4 opening up)'
+          },
+          {
+            label: 'c. f(x) = -(x + 2)²(x - 1)',
+            placeholder: 'A, B, C, or D',
+            acceptable: ['a', 'grapha'],
+            displayAnswer: 'A (Bounces at -2, crosses at 1, negative cubic)'
+          },
+          {
+            label: 'd. f(x) = (x + 2)(x - 1)²',
+            placeholder: 'A, B, C, or D',
+            acceptable: ['b', 'graphb'],
+            displayAnswer: 'B (Crosses at -2, bounces at 1, positive cubic)'
+          }
+        ],
+        explanation: [
+          'a → Graph C: Degree 4 with negative leading coeff (both ends down), crosses at x = -2 (mult 1) and flattens while crossing at x = 1 (mult 3).',
+          'b → Graph D: Degree 4 with positive leading coeff (both ends up), bounces at both x = -2 (mult 2) and x = 1 (mult 2).',
+          'c → Graph A: Degree 3 with negative leading coeff (up left, down right), bounces at x = -2 (mult 2) and crosses at x = 1 (mult 1).',
+          'd → Graph B: Degree 3 with positive leading coeff (down left, up right), crosses at x = -2 (mult 1) and bounces at x = 1 (mult 2).'
+        ]
+      },
+      {
+        id: 22,
+        section: 'Non-Calculator',
+        topic: 'End Behavior & Graphing',
+        title: 'Complete Polynomial Analysis & Sketch',
+        prompt: 'Analyze f(x) = (3 - x)(x + 2)²(x - 1)³ (Degree, Leading Coefficient Sign, y-intercept, End Behavior, and Zeros/Multiplicities).',
+        hint: 'Watch the factor (3 - x)! Multiplying (-x)(x²)(x³) gives -x⁶, so the degree is 6 and the leading coefficient is NEGATIVE.',
+        parts: [
+          {
+            label: 'Degree & Leading Coefficient Sign:',
+            placeholder: 'e.g., Degree 6, Negative',
+            acceptable: ['degree6,negative', '6,negative', '6,neg', 'degree6,neg'],
+            displayAnswer: 'Degree 6, Negative leading coefficient'
+          },
+          {
+            label: 'y-intercept (ordered pair):',
+            placeholder: 'e.g., (0, -12)',
+            acceptable: ['(0,-12)', '-12'],
+            displayAnswer: '(0, -12)'
+          },
+          {
+            label: 'End Behavior (as x → -∞ and x → ∞):',
+            placeholder: 'e.g., Both approach -∞',
+            acceptable: ['bothapproach-∞', 'asx->-∞,f(x)->-∞;asx->∞,f(x)->-∞', '-∞,-∞', 'both-∞'],
+            displayAnswer: 'As x → -∞, f(x) → -∞; as x → ∞, f(x) → -∞'
+          },
+          {
+            label: 'Zeros, Multiplicities & Behavior:',
+            placeholder: 'e.g., -2 (mult 2, bounce), 1 (mult 3, flatten/cross), 3 (mult 1, cross)',
+            acceptable: [
+              '-2(mult2,bounce),1(mult3,flatten/cross),3(mult1,cross)',
+              '-2:mult2(touches/bounces);1:mult3(crosses/flattens);3:mult1(crosses)',
+              '-2,1,3'
+            ],
+            displayAnswer: 'x = -2 (mult 2, bounces); x = 1 (mult 3, flattens & crosses); x = 3 (mult 1, crosses)'
+          }
+        ],
+        solutionGraph: 'q22',
+        explanation: [
+          'Degree: 1 + 2 + 3 = 6. Leading term: (-x)(x²)(x³) = -x⁶ → Negative leading coefficient.',
+          'y-intercept: f(0) = (3 - 0)(0 + 2)²(0 - 1)³ = (3)(4)(-1) = -12 → (0, -12).',
+          'End Behavior: Even degree with negative leading coefficient → f(x) → -∞ as x → ±∞.',
+          'Zeros: -2 (mult 2, touches/bounces), 1 (mult 3, crosses and flattens), 3 (mult 1, crosses).'
+        ]
+      },
+      {
+        id: 23,
+        section: 'Non-Calculator',
+        topic: 'End Behavior & Graphing',
+        title: 'Factor by Grouping & Graph Analysis',
+        prompt: 'Factor f(x) = x³ + 2x² - 4x - 8 by grouping, then analyze its degree, leading coefficient, y-intercept, end behavior, and zeros.',
+        hint: 'Group: x²(x + 2) - 4(x + 2) = (x + 2)(x² - 4) = (x + 2)²(x - 2). Notice that (x + 2) appears twice!',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (x + 2)^2(x - 2)',
+            acceptable: ['(x+2)^2(x-2)', '(x-2)(x+2)^2', '(x+2)(x+2)(x-2)'],
+            displayAnswer: 'f(x) = (x + 2)²(x - 2)'
+          },
+          {
+            label: 'Degree, Leading Coeff Sign & y-intercept:',
+            placeholder: 'e.g., Degree 3, Positive, (0, -8)',
+            acceptable: ['degree3,positive,(0,-8)', '3,positive,(0,-8)', '3,pos,(0,-8)'],
+            displayAnswer: 'Degree 3, Positive leading coefficient, y-intercept (0, -8)'
+          },
+          {
+            label: 'End Behavior & Zeros with Multiplicities:',
+            placeholder: 'e.g., x->-∞: -∞, x->∞: ∞; -2 (mult 2, bounce), 2 (mult 1, cross)',
+            acceptable: [
+              'x->-∞:-∞,x->∞:∞;-2(mult2,bounce),2(mult1,cross)',
+              '-2(mult2,bounces),2(mult1,crosses)',
+              '-2,2'
+            ],
+            displayAnswer: 'As x → -∞, f(x) → -∞; as x → ∞, f(x) → ∞. Zeros: -2 (mult 2, bounces) and 2 (mult 1, crosses).'
+          }
+        ],
+        solutionGraph: 'q23',
+        explanation: [
+          'Factoring: x²(x + 2) - 4(x + 2) = (x + 2)(x² - 4) = (x + 2)(x + 2)(x - 2) = (x + 2)²(x - 2).',
+          'Degree 3, leading coefficient +1 (positive), y-intercept f(0) = -8 → (0, -8).',
+          'End behavior: As x → -∞, f(x) → -∞; as x → ∞, f(x) → ∞.',
+          'Zeros: x = -2 (multiplicity 2, bounces) and x = 2 (multiplicity 1, crosses).'
+        ]
+      },
+      {
+        id: 24,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Polynomial Long Division with Missing Term',
+        prompt: 'Divide using long division: (x⁴ - 2x³ + 3x - 4) ÷ (x - 3). Then state whether (x - 3) is a factor and explain.',
+        hint: 'Don’t forget the 0x² placeholder! Write the dividend as x⁴ - 2x³ + 0x² + 3x - 4.',
+        parts: [
+          {
+            label: 'a. Quotient (with remainder term):',
+            placeholder: 'e.g., x^3 + x^2 + 3x + 12 + 32/(x - 3)',
+            acceptable: ['x^3+x^2+3x+12+32/(x-3)', 'x^3+x^2+3x+12r32'],
+            displayAnswer: 'x³ + x² + 3x + 12 + 32/(x - 3)'
+          },
+          {
+            label: 'b. Is (x - 3) a factor? Explain.',
+            placeholder: 'e.g., No, because the remainder is 32 (not 0)',
+            acceptable: ['no', 'no,theremainderis32', 'no,becausetheremainderis32,not0', 'no,f(3)=32'],
+            displayAnswer: 'No. The remainder is 32, not 0 (f(3) = 32), so (x - 3) is not a factor.'
+          }
+        ],
+        explanation: [
+          'a. Using placeholder 0x²: (x⁴ - 2x³ + 0x² + 3x - 4) ÷ (x - 3) gives quotient x³ + x² + 3x + 12 with remainder 32.',
+          'b. By the Factor Theorem, (x - 3) is a factor if and only if the remainder is 0. Since f(3) = 32 ≠ 0, it is not a factor.'
+        ]
+      },
+      {
+        id: 25,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Synthetic Division with Placeholder',
+        prompt: 'Divide using synthetic division: (x⁴ - 3x³ + 5x - 8) ÷ (x - 2)',
+        hint: 'Use c = 2 and coefficients [1, -3, 0, 5, -8] (remembering 0 for the missing x² term).',
+        parts: [
+          {
+            label: 'Quotient (with remainder term):',
+            placeholder: 'e.g., x^3 - x^2 - 2x + 1 - 6/(x - 2)',
+            acceptable: ['x^3-x^2-2x+1-6/(x-2)', 'x^3-x^2-2x+1+(-6)/(x-2)', 'x^3-x^2-2x+1r-6'],
+            displayAnswer: 'x³ - x² - 2x + 1 - 6/(x - 2)'
+          }
+        ],
+        explanation: [
+          'Set up synthetic division with 2 and coefficients: 1, -3, 0, 5, -8.',
+          'Bring down 1 → multiply by 2 (2) → add to -3 (-1) → multiply by 2 (-2) → add to 0 (-2) → multiply by 2 (-4) → add to 5 (1) → multiply by 2 (2) → add to -8 (-6).',
+          'Bottom row: 1, -1, -2, 1 | -6 → x³ - x² - 2x + 1 - 6/(x - 2).'
+        ]
+      },
+      {
+        id: 26,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Synthetic Division with Leading Coefficient ≠ 1',
+        prompt: 'Divide using synthetic division: (6x³ + 5x² - 4x + 3)(2x - 1)⁻¹',
+        hint: 'Divide by (x - 1/2) using synthetic division, then divide the resulting quotient coefficients (NOT the remainder!) by 2 because 2x - 1 = 2(x - 1/2).',
+        parts: [
+          {
+            label: 'Quotient (with remainder term):',
+            placeholder: 'e.g., 3x^2 + 4x + 3/(2x - 1)',
+            acceptable: ['3x^2+4x+3/(2x-1)', '3x^2+4x+0+3/(2x-1)'],
+            displayAnswer: '3x² + 4x + 3/(2x - 1)'
+          }
+        ],
+        explanation: [
+          'Step 1: Synthetic division with x = 1/2 on [6, 5, -4, 3] gives bottom row: 6, 8, 0 | 3, representing 6x² + 8x + 3/(x - 1/2).',
+          'Step 2: Since 2x - 1 = 2(x - 1/2), divide the quotient part (6x² + 8x) by 2 while keeping the remainder 3 over (2x - 1):',
+          'Final answer: 3x² + 4x + 3/(2x - 1).'
+        ]
+      },
+      {
+        id: 27,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Rewriting Rational Expression via Synthetic Division',
+        prompt: 'Use synthetic division to rewrite (3x² + 7x - 4)/(x + 3) in the form q(x) + r/(x + 3).',
+        hint: 'Use c = -3 with coefficients [3, 7, -4].',
+        parts: [
+          {
+            label: 'Resulting Expression:',
+            placeholder: 'e.g., 3x - 2 + 2/(x + 3)',
+            acceptable: ['3x-2+2/(x+3)'],
+            displayAnswer: '3x - 2 + 2/(x + 3)'
+          }
+        ],
+        explanation: [
+          'Synthetic division with -3 on [3, 7, -4]:',
+          'Bring down 3 → (-3)(3) = -9 → 7 + (-9) = -2 → (-3)(-2) = 6 → -4 + 6 = 2.',
+          'Bottom row: 3, -2 | 2 → 3x - 2 + 2/(x + 3).'
+        ]
+      },
+      {
+        id: 28,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Testing Factors via Remainder Theorem',
+        prompt: 'Let f(x) = x⁴ - 2x³ - 4x² + 4x - 3. Is (x - 3) a factor? Is (x + 1)? Explain using the remainder.',
+        hint: 'Evaluate f(3) and f(-1). If the remainder is 0, it IS a factor!',
+        parts: [
+          {
+            label: 'Is (x - 3) a factor? (Include remainder f(3)):',
+            placeholder: 'e.g., Yes, remainder is 0',
+            acceptable: ['yes,f(3)=0', 'yes,remainderis0', 'yes', 'yes(remainder0)'],
+            displayAnswer: 'Yes, (x - 3) IS a factor because f(3) = 0.'
+          },
+          {
+            label: 'Is (x + 1) a factor? (Include remainder f(-1)):',
+            placeholder: 'e.g., No, remainder is -8',
+            acceptable: ['no,f(-1)=-8', 'no,remainderis-8', 'no', 'no(remainder-8)'],
+            displayAnswer: 'No, (x + 1) is NOT a factor because f(-1) = -8 ≠ 0.'
+          }
+        ],
+        explanation: [
+          'For (x - 3): f(3) = 3⁴ - 2(3)³ - 4(3)² + 4(3) - 3 = 81 - 54 - 36 + 12 - 3 = 0. Remainder is 0, so (x - 3) IS a factor.',
+          'For (x + 1): f(-1) = (-1)⁴ - 2(-1)³ - 4(-1)² + 4(-1) - 3 = 1 + 2 - 4 - 4 - 3 = -8. Remainder is -8 ≠ 0, so (x + 1) is NOT a factor.'
+        ]
+      },
+      {
+        id: 29,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Solving for Unknown Coefficient k (Remainder)',
+        prompt: 'Find k so that (2x³ + kx² - 5x + 4) ÷ (x - 2) has a remainder of 18.',
+        hint: 'By the Remainder Theorem, the remainder when dividing by (x - 2) equals f(2). Set f(2) = 18 and solve for k!',
+        parts: [
+          {
+            label: 'Value of k:',
+            placeholder: 'e.g., 2',
+            acceptable: ['2', 'k=2'],
+            displayAnswer: 'k = 2'
+          }
+        ],
+        explanation: [
+          'Evaluate at x = 2: f(2) = 2(2)³ + k(2)² - 5(2) + 4 = 16 + 4k - 10 + 4 = 10 + 4k.',
+          'Set equal to 18: 10 + 4k = 18 → 4k = 8 → k = 2.'
+        ]
+      },
+      {
+        id: 30,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Using Factor Theorem to Find k & Factor',
+        prompt: '(x + 3) is a factor of f(x) = x³ + kx² - 4x - 12.',
+        hint: 'Since (x + 3) is a factor, f(-3) = 0. Once you find k, divide by (x + 3) to get the remaining quadratic.',
+        parts: [
+          {
+            label: 'a. Find k:',
+            placeholder: 'e.g., 3',
+            acceptable: ['3', 'k=3'],
+            displayAnswer: 'k = 3'
+          },
+          {
+            label: 'b. Factor the polynomial completely:',
+            placeholder: 'e.g., (x + 3)(x - 2)(x + 2)',
+            acceptable: [
+              '(x+3)(x-2)(x+2)',
+              '(x+3)(x+2)(x-2)',
+              '(x-2)(x+2)(x+3)',
+              '(x+2)(x-2)(x+3)'
+            ],
+            displayAnswer: '(x + 3)(x - 2)(x + 2)'
+          }
+        ],
+        explanation: [
+          'a. f(-3) = (-3)³ + k(-3)² - 4(-3) - 12 = -27 + 9k + 12 - 12 = -27 + 9k = 0 → 9k = 27 → k = 3.',
+          'b. With k = 3, f(x) = x³ + 3x² - 4x - 12 = x²(x + 3) - 4(x + 3) = (x + 3)(x² - 4) = (x + 3)(x - 2)(x + 2).'
+        ]
+      },
+      {
+        id: 31,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Synthetic Substitution',
+        prompt: 'Use synthetic substitution to find f(-2) for f(x) = 2x⁴ - 5x³ + x - 6.',
+        hint: 'Remember to include a 0 placeholder for the missing x² term! Coefficients: [2, -5, 0, 1, -6].',
+        parts: [
+          {
+            label: 'f(-2) =',
+            placeholder: 'e.g., 64',
+            acceptable: ['64', 'f(-2)=64'],
+            displayAnswer: 'f(-2) = 64'
+          }
+        ],
+        explanation: [
+          'Set up synthetic division with -2 and [2, -5, 0, 1, -6]:',
+          'Bring down 2 → (-2)(2) = -4 → -5 - 4 = -9 → (-2)(-9) = 18 → 0 + 18 = 18 → (-2)(18) = -36 → 1 - 36 = -35 → (-2)(-35) = 70 → -6 + 70 = 64.',
+          'Bottom row: 2, -9, 18, -35 | 64 → f(-2) = 64.'
+        ]
+      },
+      {
+        id: 32,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'High-Degree Remainder Theorem',
+        prompt: 'What is the remainder when x⁹⁹ + 4x² - 3 is divided by (x + 1)? What does this tell you about (x + 1)?',
+        hint: 'Don’t use long division! Simply plug x = -1 into P(x) = x⁹⁹ + 4x² - 3.',
+        parts: [
+          {
+            label: 'Remainder & Conclusion about (x + 1):',
+            placeholder: 'e.g., Remainder is 0, so (x + 1) is a factor',
+            acceptable: [
+              'remainderis0,so(x+1)isafactor',
+              '0,(x+1)isafactor',
+              'remainder0,(x+1)isafactor',
+              '0;itisafactor'
+            ],
+            displayAnswer: 'Remainder = 0, so (x + 1) is a factor of the polynomial.'
+          }
+        ],
+        explanation: [
+          'By the Remainder Theorem, evaluate at x = -1: (-1)⁹⁹ + 4(-1)² - 3 = -1 + 4(1) - 3 = 0.',
+          'Because the remainder is 0, (x + 1) is a factor.'
+        ]
+      },
+      {
+        id: 33,
+        section: 'Non-Calculator',
+        topic: 'Division & Remainder/Factor Theorems',
+        title: 'Food Truck Profit & Factor Theorem',
+        prompt: 'A food truck’s profit is P(x) = 2x³ - 9x² + 7x + 6 (thousands of dollars, x months after opening).',
+        hint: 'Show P(2) = 0 (or synthetic division by 2 gives remainder 0). In context, P(x) = 0 means $0 profit (breaking even)!',
+        parts: [
+          {
+            label: 'a. Show that (x - 2) is a factor of P(x) (state P(2) or synthetic division remainder):',
+            placeholder: 'e.g., P(2) = 0 (remainder is 0)',
+            acceptable: ['p(2)=0', 'remainderis0', '0', 'p(2)=16-36+14+6=0'],
+            displayAnswer: 'Synthetic division by 2 gives bottom row 2, -5, -3 | 0 (or P(2) = 16 - 36 + 14 + 6 = 0). Since remainder = 0, (x - 2) is a factor.'
+          },
+          {
+            label: 'b. What does this tell you about month 2?',
+            placeholder: 'e.g., The food truck breaks even ($0 profit) 2 months after opening',
+            acceptable: [
+              'thefoodtruckbreakseven2monthsafteropening',
+              'breaksevenatmonth2',
+              'profitis$0atmonth2',
+              'thefoodtruckbreakseven(noprofit,noloss)2monthsafteropening'
+            ],
+            displayAnswer: 'P(2) = 0, so the food truck breaks even (no profit, no loss) 2 months after opening.'
+          }
+        ],
+        explanation: [
+          'a. Synthetic division by 2 on [2, -9, 7, 6] gives quotient 2x² - 5x - 3 with remainder 0, proving (x - 2) is a factor.',
+          'b. Since P(2) = 0, profit at x = 2 months is $0—the food truck breaks even 2 months after opening.'
+        ]
+      },
+      {
+        id: 34,
+        section: 'Non-Calculator',
+        topic: 'Complex & Irrational Zeros',
+        title: 'Conjugate Pairs & Least Degree',
+        prompt: 'Write a polynomial function of least degree with rational coefficients and zeros 2, -3i, and 1 + √5. Leave it in factored form. What is its degree?',
+        hint: 'Complex zeros (a + bi) and irrational radical zeros (a + √b) ALWAYS come in conjugate pairs: +3i and 1 - √5 must also be zeros!',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (x - 2)(x + 3i)(x - 3i)(x - 1 - √5)(x - 1 + √5)',
+            acceptable: [
+              '(x-2)(x+3i)(x-3i)(x-1-√5)(x-1+√5)',
+              '(x-2)(x-3i)(x+3i)(x-(1+√5))(x-(1-√5))',
+              '(x-2)(x+3i)(x-3i)(x-1-sqrt(5))(x-1+sqrt(5))'
+            ],
+            displayAnswer: 'f(x) = (x - 2)(x + 3i)(x - 3i)(x - 1 - √5)(x - 1 + √5)'
+          },
+          {
+            label: 'Degree:',
+            placeholder: 'e.g., 5',
+            acceptable: ['5', 'degree5'],
+            displayAnswer: 'Degree 5'
+          }
+        ],
+        explanation: [
+          'By the Complex and Irrational Conjugate Theorems, the conjugate of -3i is +3i, and the conjugate of 1 + √5 is 1 - √5.',
+          'Writing a linear factor (x - r) for each of the 5 zeros gives: f(x) = (x - 2)(x + 3i)(x - 3i)(x - 1 - √5)(x - 1 + √5).',
+          'Counting the 5 linear factors gives Degree 5.'
+        ]
+      },
+      {
+        id: 35,
+        section: 'Non-Calculator',
+        topic: 'Complex & Irrational Zeros',
+        title: 'Building a Standard-Form Polynomial from Complex Zeros',
+        prompt: 'Write a polynomial function of least degree with real coefficients and zeros -1 and 2 + i. Write it in standard form.',
+        hint: '2 - i must also be a zero! Multiply (x - (2 + i))(x - (2 - i)) = (x - 2)² - i² = x² - 4x + 5 first, then multiply by (x + 1).',
+        parts: [
+          {
+            label: 'Standard Form Polynomial:',
+            placeholder: 'e.g., x^3 - 3x^2 + x + 5',
+            acceptable: ['x^3-3x^2+x+5', 'f(x)=x^3-3x^2+x+5'],
+            displayAnswer: 'f(x) = x³ - 3x² + x + 5'
+          }
+        ],
+        explanation: [
+          'Step 1: Since 2 + i is a zero, 2 - i is also a zero.',
+          'Step 2: Multiply the complex conjugate factors: ((x - 2) - i)((x - 2) + i) = (x - 2)² - i² = (x² - 4x + 4) - (-1) = x² - 4x + 5.',
+          'Step 3: Multiply by (x + 1): (x + 1)(x² - 4x + 5) = x³ - 4x² + 5x + x² - 4x + 5 = x³ - 3x² + x + 5.'
+        ]
+      },
+      {
+        id: 36,
+        section: 'Non-Calculator',
+        topic: 'Complex & Irrational Zeros',
+        title: 'Finding All Zeros Given a Complex Zero (Cubic)',
+        prompt: '2 + i is a zero of f(x) = x³ - 7x² + 17x - 15. Find all the zeros.',
+        hint: '2 - i is also a zero, so (x² - 4x + 5) is a quadratic factor. Divide f(x) by (x² - 4x + 5) to find the remaining linear factor!',
+        parts: [
+          {
+            label: 'All Zeros:',
+            placeholder: 'e.g., 2 + i, 2 - i, 3',
+            acceptable: ['2+i,2-i,3', '2±i,3', '3,2+i,2-i', '3,2±i'],
+            displayAnswer: '2 + i, 2 - i, 3'
+          }
+        ],
+        explanation: [
+          'Step 1: By Conjugate Zeros, 2 - i is also a zero.',
+          'Step 2: Their product is (x - 2 - i)(x - 2 + i) = x² - 4x + 5.',
+          'Step 3: Divide x³ - 7x² + 17x - 15 by x² - 4x + 5 (or use synthetic division twice) to get (x - 3).',
+          'All zeros: 2 + i, 2 - i, and 3.'
+        ]
+      },
+      {
+        id: 37,
+        section: 'Non-Calculator',
+        topic: 'Complex & Irrational Zeros',
+        title: 'Finding All Zeros Given a Pure Imaginary Zero (Quartic)',
+        prompt: '2i is a zero of f(x) = x⁴ + x³ + 2x² + 4x - 8. Find all the zeros.',
+        hint: '-2i is also a zero, so (x - 2i)(x + 2i) = x² + 4 is a factor. Divide f(x) by (x² + 4) to find the remaining quadratic factor!',
+        parts: [
+          {
+            label: 'All Zeros:',
+            placeholder: 'e.g., ±2i, -2, 1',
+            acceptable: ['±2i,-2,1', '2i,-2i,-2,1', '-2,1,±2i', '-2,1,2i,-2i', '1,-2,±2i'],
+            displayAnswer: '±2i, -2, 1'
+          }
+        ],
+        explanation: [
+          'Step 1: Since 2i is a zero, -2i is also a zero, giving factor (x - 2i)(x + 2i) = x² + 4.',
+          'Step 2: Divide x⁴ + x³ + 2x² + 4x - 8 by x² + 4 to get x² + x - 2.',
+          'Step 3: Factor x² + x - 2 = (x + 2)(x - 1) = 0 → x = -2, 1.',
+          'All zeros: ±2i, -2, 1.'
+        ]
+      },
+      {
+        id: 38,
+        section: 'Non-Calculator',
+        topic: 'Complex & Irrational Zeros',
+        title: 'Using Division to Find Remaining Zeros',
+        prompt: '6 is a zero of f(x) = x³ - 7x² + 4x + 12. Use division to find the other zeros.',
+        hint: 'Use synthetic division with 6 on [1, -7, 4, 12], then factor the resulting quadratic.',
+        parts: [
+          {
+            label: 'Other Zeros (or All Zeros):',
+            placeholder: 'e.g., 2, -1',
+            acceptable: ['2,-1', '-1,2', '6,2,-1', '6,-1,2', '-1,2,6'],
+            displayAnswer: 'Other zeros: 2, -1 (All zeros: 6, 2, -1)'
+          }
+        ],
+        explanation: [
+          'Synthetic division by 6 on [1, -7, 4, 12] gives bottom row: 1, -1, -2 | 0 → x² - x - 2.',
+          'Factoring x² - x - 2 = (x - 2)(x + 1) = 0 gives the other zeros: x = 2 and x = -1.'
+        ]
+      },
+      {
+        id: 39,
+        section: 'Non-Calculator',
+        topic: 'Complex & Irrational Zeros',
+        title: 'Finding Remaining Factors',
+        prompt: 'One factor of x³ + 2x² + 16x + 32 is (x - 4i). What are the other two factors?',
+        hint: 'You can either use conjugate zeros to get (x + 4i) and divide by (x² + 16), OR factor x³ + 2x² + 16x + 32 directly by grouping!',
+        parts: [
+          {
+            label: 'Other Two Factors:',
+            placeholder: 'e.g., (x + 4i) and (x + 2)',
+            acceptable: ['(x+4i)and(x+2)', '(x+4i),(x+2)', '(x+2)and(x+4i)', '(x+2),(x+4i)'],
+            displayAnswer: '(x + 4i) and (x + 2)'
+          }
+        ],
+        explanation: [
+          'Method 1 (Grouping): x²(x + 2) + 16(x + 2) = (x + 2)(x² + 16) = (x + 2)(x - 4i)(x + 4i).',
+          'Method 2 (Conjugate Zeros): Since 4i is a zero, -4i is also a zero → (x + 4i) is a factor. Dividing by (x² + 16) leaves (x + 2).'
+        ]
+      },
+      {
+        id: 40,
+        section: 'Non-Calculator',
+        topic: 'Complex & Irrational Zeros',
+        title: 'Finding Leading Coefficient a from a Graph',
+        prompt: 'Write the equation of the polynomial in the graph. It passes through (1, -4). Find a and leave the equation in factored form.',
+        customMedia: 'q40',
+        hint: 'The graph bounces at x = -3 (multiplicity 2) and crosses at x = 2 (multiplicity 1), so f(x) = a(x + 3)²(x - 2). Plug in x = 1 and f(1) = -4 to solve for a!',
+        parts: [
+          {
+            label: 'Value of a:',
+            placeholder: 'e.g., 1/4',
+            acceptable: ['1/4', '0.25', 'a=1/4'],
+            displayAnswer: 'a = 1/4'
+          },
+          {
+            label: 'Factored Equation:',
+            placeholder: 'e.g., f(x) = 1/4(x + 3)^2(x - 2)',
+            acceptable: [
+              'f(x)=1/4(x+3)^2(x-2)',
+              '1/4(x+3)^2(x-2)',
+              'y=1/4(x+3)^2(x-2)',
+              '0.25(x+3)^2(x-2)',
+              'f(x)=0.25(x+3)^2(x-2)'
+            ],
+            displayAnswer: 'f(x) = (1/4)(x + 3)²(x - 2)'
+          }
+        ],
+        explanation: [
+          'Step 1: From the x-intercepts, the graph touches/bounces at x = -3 (mult 2) and crosses at x = 2 (mult 1): f(x) = a(x + 3)²(x - 2).',
+          'Step 2: Substitute the given point (1, -4): -4 = a(1 + 3)²(1 - 2) → -4 = a(16)(-1) → -4 = -16a → a = 1/4.',
+          'Final equation: f(x) = (1/4)(x + 3)²(x - 2).'
+        ]
+      },
+      {
+        id: 41,
+        section: 'Non-Calculator',
+        topic: 'Algebraic Structure',
+        title: 'Grouping into Difference of Squares',
+        prompt: 'Factor completely: 4x² + 12xy + 9y² - 25',
+        hint: 'Notice that 4x² + 12xy + 9y² is a perfect square trinomial: (2x + 3y)².',
+        parts: [
+          {
+            label: 'Factored Form:',
+            placeholder: 'e.g., (2x + 3y - 5)(2x + 3y + 5)',
+            acceptable: ['(2x+3y-5)(2x+3y+5)', '(2x+3y+5)(2x+3y-5)'],
+            displayAnswer: '(2x + 3y - 5)(2x + 3y + 5)'
+          }
+        ],
+        explanation: [
+          'Step 1: Rewrite the first three terms as a square: (2x + 3y)² - 5².',
+          'Step 2: Apply difference of squares: (2x + 3y - 5)(2x + 3y + 5).'
+        ]
+      },
+      {
+        id: 42,
+        section: 'Non-Calculator',
+        topic: 'Algebraic Structure',
+        title: 'Exponent Laws via Factoring',
+        prompt: 'x(x + y)⁵ + y(x + y)⁵ can be written as (x + y)ᵃ. What is a?',
+        hint: 'Factor out the common (x + y)⁵ from both terms: (x + y)⁵(x + y)¹.',
+        parts: [
+          {
+            label: 'Value of a:',
+            placeholder: 'e.g., 6',
+            acceptable: ['6', 'a=6'],
+            displayAnswer: 'a = 6'
+          }
+        ],
+        explanation: [
+          'Factor out (x + y)⁵: x(x + y)⁵ + y(x + y)⁵ = (x + y)⁵(x + y) = (x + y)⁶, so a = 6.'
+        ]
+      },
+      {
+        id: 43,
+        section: 'Non-Calculator',
+        topic: 'Algebraic Structure',
+        title: 'Perfect Square Trinomial Structure',
+        prompt: 'For what values of a and b is x⁴⁰ + axᵇ + 16 a perfect square for all integer values of x?',
+        hint: 'Compare with (A + B)² = A² + 2AB + B² where A² = x⁴⁰ (so A = x²⁰) and B² = 16 (so B = ±4).',
+        parts: [
+          {
+            label: 'Value of a:',
+            placeholder: 'e.g., 8 (or -8)',
+            acceptable: ['8', '-8', '±8', '8or-8', 'a=8', 'a=-8'],
+            displayAnswer: 'a = 8 (or -8)'
+          },
+          {
+            label: 'Value of b:',
+            placeholder: 'e.g., 20',
+            acceptable: ['20', 'b=20'],
+            displayAnswer: 'b = 20'
+          }
+        ],
+        explanation: [
+          'Since x⁴⁰ = (x²⁰)² and 16 = 4², the trinomial must match (x²⁰ ± 4)² = x⁴⁰ ± 8x²⁰ + 16.',
+          'Comparing middle terms axᵇ = ±8x²⁰ gives a = 8 (or -8) and b = 20.'
+        ]
+      },
+      {
+        id: 44,
+        section: 'Non-Calculator',
+        topic: 'Algebraic Structure',
+        title: 'Difference of Squares Structure (Multiple Choice)',
+        prompt: 'Which expression is equivalent to ((2 + w)² - z)((2 + w)² + z)?',
+        hint: 'Let A = (2 + w)². Then the expression has the form (A - z)(A + z) = A² - z².',
+        choices: [
+          'A. 2(2 + w)² - 2z',
+          'B. (2 + w)⁴ - z²',
+          'C. (2 + w)²(1 - z)(1 + z)',
+          'D. (2 + w)⁴ - 2z(2 + w)² + z²'
+        ],
+        parts: [
+          {
+            label: 'Select Choice (A, B, C, or D):',
+            placeholder: 'A, B, C, or D',
+            acceptable: ['b', 'b.(2+w)^4-z^2'],
+            displayAnswer: 'B. (2 + w)⁴ - z²'
+          }
+        ],
+        explanation: [
+          'This is a difference of squares pattern (A - z)(A + z) = A² - z² with A = (2 + w)².',
+          'Squaring A gives ((2 + w)²)² = (2 + w)⁴, so the product is (2 + w)⁴ - z² (Choice B).'
+        ]
+      }
+    ];
+
+    // --- Normalization & Checking Helper ---
+    function normalizeMath(str) {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/²/g, '^2')
+        .replace(/³/g, '^3')
+        .replace(/⁴/g, '^4')
+        .replace(/⁵/g, '^5')
+        .replace(/⁶/g, '^6')
+        .replace(/⁷/g, '^7')
+        .replace(/⁹/g, '^9')
+        .replace(/−/g, '-')
+        .replace(/–/g, '-')
+        .replace(/×/g, '*')
+        .replace(/\+\-/g, '±')
+        .replace(/\-\+/g, '±')
+        .replace(/\+\/\-/g, '±')
+        .replace(/sqrt\((\d+)\)/g, '√$1')
+        .replace(/\.$/, '');
+    }
+
+    function checkPartAnswer(userVal, part) {
+      const clean = normalizeMath(userVal);
+      if (!clean) return false;
+      if (part.isFreeResponse) {
+        // Check key conceptual keywords for Q1b
+        const has12k = clean.includes('12,000') || clean.includes('12000') || clean.includes('12');
+        const has480 = clean.includes('480');
+        const hasZeroOrLoss = clean.includes('0') || clean.includes('breakeven') || clean.includes('break-even') || clean.includes('loses') || clean.includes('loss') || clean.includes('exceed');
+        return has12k && (has480 || hasZeroOrLoss);
+      }
+      return (part.acceptable || []).some((acc) => normalizeMath(acc) === clean);
+    }
+
+    // --- Main App Component ---
+    function App() {
+      const [selectedSection, setSelectedSection] = useState('All');
+      const [selectedTopic, setSelectedTopic] = useState('All');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [userInputs, setUserInputs] = useState({});
+      const [checkedStatus, setCheckedStatus] = useState({});
+      const [openHints, setOpenHints] = useState({});
+      const [openSolutions, setOpenSolutions] = useState({});
+      const [activeInputKey, setActiveInputKey] = useState(null);
+      const [streak, setStreak] = useState(0);
+
+      const topics = useMemo(() => {
+        const set = new Set(PROBLEMS.map((p) => p.topic));
+        return ['All', ...Array.from(set)];
+      }, []);
+
+      const filteredProblems = useMemo(() => {
+        return PROBLEMS.filter((p) => {
+          if (selectedSection !== 'All' && p.section !== selectedSection) return false;
+          if (selectedTopic !== 'All' && p.topic !== selectedTopic) return false;
+          if (searchQuery.trim()) {
+            const q = searchQuery.toLowerCase();
+            const matchId = `#${p.id}` === q || `${p.id}` === q;
+            const matchText =
+              p.title.toLowerCase().includes(q) ||
+              p.prompt.toLowerCase().includes(q) ||
+              p.topic.toLowerCase().includes(q);
+            return matchId || matchText;
+          }
+          return true;
+        });
+      }, [selectedSection, selectedTopic, searchQuery]);
+
+      const solvedCount = useMemo(() => {
+        return PROBLEMS.filter((p) => checkedStatus[p.id] === 'correct').length;
+      }, [checkedStatus]);
+
+      const xp = solvedCount * 25 + streak * 5;
+
+      const handleInputChange = (probId, partIdx, val) => {
+        const key = `${probId}-${partIdx}`;
+        setUserInputs((prev) => ({ ...prev, [key]: val }));
+        if (checkedStatus[probId]) {
+          setCheckedStatus((prev) => {
+            const copy = { ...prev };
+            delete copy[probId];
+            return copy;
+          });
+        }
+      };
+
+      const insertSymbol = (sym) => {
+        if (!activeInputKey) return;
+        setUserInputs((prev) => ({
+          ...prev,
+          [activeInputKey]: (prev[activeInputKey] || '') + sym
+        }));
+      };
+
+      const handleCheckProblem = (prob) => {
+        const results = prob.parts.map((part, idx) => {
+          const val = userInputs[`${prob.id}-${idx}`] || '';
+          return checkPartAnswer(val, part);
+        });
+        const allCorrect = results.every(Boolean);
+        setCheckedStatus((prev) => ({
+          ...prev,
+          [prob.id]: allCorrect ? 'correct' : 'incorrect',
+          [`${prob.id}-parts`]: results
+        }));
+        if (allCorrect) {
+          setStreak((s) => s + 1);
+        } else {
+          setStreak(0);
+        }
+      };
+
+      const toggleHint = (id) => {
+        setOpenHints((prev) => ({ ...prev, [id]: !prev[id] }));
+      };
+
+      const toggleSolution = (id) => {
+        setOpenSolutions((prev) => ({ ...prev, [id]: !prev[id] }));
+      };
+
+      const resetAll = () => {
+        if (confirm('Reset all your entered answers and progress?')) {
+          setUserInputs({});
+          setCheckedStatus({});
+          setOpenHints({});
+          setOpenSolutions({});
+          setStreak(0);
+        }
+      };
+
+      const mathSymbols = ['^2', '^3', '^4', '±', '√', 'i', '∞', '→'];
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Top Sticky Header */}
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+            <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                  P(x)
+                </div>
+                <div>
+                  <h1 className="font-bold text-slate-900 text-base sm:text-lg leading-tight">
+                    Unit 3 Polynomials Review Studio
+                  </h1>
+                  <p className="text-xs text-slate-500">
+                    All 44 Problems • Interactive Checker, Visual Hints & Step-by-Step Key
+                  </p>
+                </div>
+              </div>
+
+              {/* Progress & Gamification Pills */}
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                  <span className="text-xs font-semibold text-indigo-700">Mastered:</span>
+                  <span className="text-sm font-bold text-indigo-900">{solvedCount} / {PROBLEMS.length}</span>
+                </div>
+                <div className="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl hidden sm:flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-amber-700">Streak:</span>
+                  <span className="text-sm font-bold text-amber-900">{streak}🔥</span>
+                </div>
+                <div className="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-emerald-700">XP:</span>
+                  <span className="text-sm font-bold text-emerald-900">{xp}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="w-full h-1.5 bg-slate-100">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500"
+                style={{ width: `${(solvedCount / PROBLEMS.length) * 100}%` }}
+              />
+            </div>
+
+            {/* Quick Math Symbol Toolbar */}
+            <div className="bg-slate-50 border-t border-slate-200/80 px-4 py-1.5">
+              <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 overflow-x-auto">
+                  <span className="text-[11px] font-semibold text-slate-500 mr-1 whitespace-nowrap">
+                    Quick Math Keys:
+                  </span>
+                  {mathSymbols.map((sym) => (
+                    <button
+                      key={sym}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        insertSymbol(sym);
+                      }}
+                      className="px-2.5 py-0.5 bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-300 rounded text-xs font-mono font-semibold shadow-2xs transition"
+                    >
+                      {sym}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={resetAll}
+                  className="text-[11px] text-slate-500 hover:text-rose-600 font-medium transition"
+                >
+                  Reset Progress
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Workspace */}
+          <main className="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+            {/* Filters & Search */}
+            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs mb-6 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {['All', 'Calculator', 'Non-Calculator'].map((sec) => (
+                    <button
+                      key={sec}
+                      onClick={() => setSelectedSection(sec)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+                        selectedSection === sec
+                          ? 'bg-slate-900 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {sec === 'All' ? 'All Sections (44)' : sec === 'Calculator' ? 'Calculator Section (1–3)' : 'Non-Calculator (4–44)'}
+                    </button>
+                  ))}
+                </div>
+
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search # or keyword (e.g., #22, synthetic, cubes)..."
+                  className="w-full sm:w-64 px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                <span className="text-xs font-semibold text-slate-500 mr-1 whitespace-nowrap">Topic:</span>
+                {topics.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setSelectedTopic(t)}
+                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition ${
+                      selectedTopic === t
+                        ? 'bg-indigo-100 text-indigo-800 border border-indigo-300 font-semibold'
+                        : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Interactive Graphing Explorer when viewing All or Calculator Section */}
+            {(selectedSection === 'All' || selectedSection === 'Calculator') &&
+              (selectedTopic === 'All' || selectedTopic === 'Applications & Modeling') &&
+              !searchQuery && <CalculatorGraphExplorer />}
+
+            {/* Problem Cards */}
+            <div className="space-y-5">
+              {filteredProblems.length === 0 ? (
+                <div className="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500">
+                  No problems match your current filter. Try clearing the search or selecting "All".
+                </div>
+              ) : (
+                filteredProblems.map((prob) => {
+                  const status = checkedStatus[prob.id];
+                  const partResults = checkedStatus[`${prob.id}-parts`] || [];
+                  const isHintOpen = !!openHints[prob.id];
+                  const isSolOpen = !!openSolutions[prob.id];
+
+                  return (
+                    <div
+                      key={prob.id}
+                      className={`bg-white rounded-2xl border transition-all shadow-xs overflow-hidden ${
+                        status === 'correct'
+                          ? 'border-emerald-300 ring-1 ring-emerald-200'
+                          : status === 'incorrect'
+                          ? 'border-rose-300'
+                          : 'border-slate-200'
+                      }`}
+                    >
+                      {/* Card Header */}
+                      <div className="px-5 py-3.5 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${
+                              status === 'correct'
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-indigo-600 text-white'
+                            }`}
+                          >
+                            {prob.id}
+                          </span>
+                          <div>
+                            <h2 className="font-bold text-slate-800 text-sm sm:text-base">
+                              {prob.title}
+                            </h2>
+                            <div className="flex items-center gap-2 text-[11px]">
+                              <span
+                                className={`font-semibold px-2 py-0.5 rounded ${
+                                  prob.section === 'Calculator'
+                                    ? 'bg-sky-100 text-sky-800'
+                                    : 'bg-purple-100 text-purple-800'
+                                }`}
+                              >
+                                {prob.section}
+                              </span>
+                              <span className="text-slate-500">{prob.topic}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {status === 'correct' && (
+                          <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                            ✓ Correct! +25 XP
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Card Body */}
+                      <div className="p-5">
+                        <p className="text-slate-800 text-sm sm:text-base font-medium leading-relaxed mb-3">
+                          {prob.prompt}
+                        </p>
+
+                        {/* Multiple Choice Options if applicable */}
+                        {prob.choices && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+                            {prob.choices.map((choice) => {
+                              const letter = choice.charAt(0);
+                              const currentVal = (userInputs[`${prob.id}-0`] || '').toUpperCase();
+                              const isSelected = currentVal === letter;
+                              return (
+                                <button
+                                  key={choice}
+                                  type="button"
+                                  onClick={() => handleInputChange(prob.id, 0, letter)}
+                                  className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition ${
+                                    isSelected
+                                      ? 'bg-indigo-50 border-indigo-500 text-indigo-900 font-semibold'
+                                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  {choice}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {/* Embedded Problem Visuals (#21, #40) */}
+                        {prob.customMedia === 'matching21' && <MatchingGraphsQuad />}
+                        {prob.customMedia === 'q40' && <Question40Graph />}
+
+                        {/* Input Parts */}
+                        <div className="space-y-3 mt-3">
+                          {prob.parts.map((part, idx) => {
+                            const inputKey = `${prob.id}-${idx}`;
+                            const pStatus = partResults[idx];
+                            return (
+                              <div key={idx} className="space-y-1">
+                                <label className="block text-xs font-semibold text-slate-600">
+                                  {part.label}
+                                </label>
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="text"
+                                    value={userInputs[inputKey] || ''}
+                                    onFocus={() => setActiveInputKey(inputKey)}
+                                    onChange={(e) => handleInputChange(prob.id, idx, e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') handleCheckProblem(prob);
+                                    }}
+                                    placeholder={part.placeholder}
+                                    className={`w-full px-3.5 py-2 rounded-xl border text-sm font-mono focus:outline-none focus:ring-2 transition ${
+                                      status
+                                        ? pStatus
+                                          ? 'bg-emerald-50/60 border-emerald-400 text-emerald-950 focus:ring-emerald-500'
+                                          : 'bg-rose-50/60 border-rose-400 text-rose-950 focus:ring-rose-500'
+                                        : 'bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:ring-indigo-500'
+                                    }`}
+                                  />
+                                  {status && (
+                                    <span
+                                      className={`text-sm font-bold px-2 ${
+                                        pStatus ? 'text-emerald-600' : 'text-rose-600'
+                                      }`}
+                                    >
+                                      {pStatus ? '✓' : '✗'}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex flex-wrap items-center gap-2.5 mt-4 pt-3 border-t border-slate-100">
+                          <button
+                            type="button"
+                            onClick={() => handleCheckProblem(prob)}
+                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition cursor-pointer"
+                          >
+                            Check Answer
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleHint(prob.id)}
+                            className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer ${
+                              isHintOpen
+                                ? 'bg-amber-100 border-amber-300 text-amber-900'
+                                : 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-800'
+                            }`}
+                          >
+                            {isHintOpen
+                              ? prob.diagram
+                                ? 'Hide Hint & Diagram'
+                                : 'Hide Hint'
+                              : prob.diagram
+                              ? '💡 Show Hint & Diagram'
+                              : '💡 Show Hint'}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleSolution(prob.id)}
+                            className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer ${
+                              isSolOpen
+                                ? 'bg-slate-800 border-slate-800 text-white'
+                                : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700'
+                            }`}
+                          >
+                            {isSolOpen ? 'Hide Answer & Solution' : 'Show Answer & Solution'}
+                          </button>
+                        </div>
+
+                        {/* Feedback Banner on Incorrect */}
+                        {status === 'incorrect' && (
+                          <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                            Not quite! Check your signs, exponents, or formatting—or click{' '}
+                            <strong>{prob.diagram ? 'Show Hint & Diagram' : 'Show Hint'}</strong> for guidance.
+                          </div>
+                        )}
+
+                        {/* Hint Drawer (includes Diagram for #2 and #3) */}
+                        {isHintOpen && (
+                          <div className="mt-3 p-4 rounded-xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-2">
+                            <div className="font-bold text-amber-900 flex items-center gap-1.5">
+                              <span>💡 Strategy Hint:</span>
+                            </div>
+                            <p className="leading-relaxed">{prob.hint}</p>
+                            {prob.diagram === 'box' && <BoxDiagram />}
+                            {prob.diagram === 'river' && <RiverFenceDiagram />}
+                          </div>
+                        )}
+
+                        {/* Answer & Step-by-Step Solution Drawer */}
+                        {isSolOpen && (
+                          <div className="mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+                            <div>
+                              <div className="text-xs font-bold uppercase tracking-wider text-indigo-800 mb-1.5">
+                                Official Answer Key
+                              </div>
+                              <ul className="space-y-1 text-xs sm:text-sm font-mono font-semibold text-slate-900 bg-white p-3 rounded-lg border border-indigo-100">
+                                {prob.parts.map((pt, i) => (
+                                  <li key={i}>
+                                    {prob.parts.length > 1 && (
+                                      <span className="text-indigo-600 mr-1.5">{pt.label.split('.')[0]}.</span>
+                                    )}
+                                    {pt.displayAnswer}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {prob.diagram === 'box' && <BoxDiagram />}
+                            {prob.diagram === 'river' && <RiverFenceDiagram />}
+                            {prob.solutionGraph && <PolynomialSketchGraph type={prob.solutionGraph} />}
+
+                            <div>
+                              <div className="text-xs font-bold uppercase tracking-wider text-indigo-800 mb-1.5">
+                                Step-by-Step Explanation
+                              </div>
+                              <ol className="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                {prob.explanation.map((step, i) => (
+                                  <li key={i}>{step}</li>
+                                ))}
+                              </ol>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </main>
+
+          {/* Footer */}
+          <footer className="bg-white border-t border-slate-200 py-4 px-4 mt-10 text-center text-xs text-slate-500">
+            Unit 3 Polynomials Review Interactive Applet • Self-contained HTML Edition
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
